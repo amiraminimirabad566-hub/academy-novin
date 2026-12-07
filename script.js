@@ -30,6 +30,94 @@ document.addEventListener("keydown", (event) => {
   }
 });
 
+
+const visitorCourse = document.getElementById("visitorCourse");
+const offeringLists = document.querySelectorAll(".offering-list");
+
+function addOfferingDetail(container, label, value) {
+  if (!value) return;
+  const line = document.createElement("p");
+  line.className = "offering-meta";
+  const strong = document.createElement("strong");
+  strong.textContent = label + ": ";
+  line.append(strong, document.createTextNode(value));
+  container.append(line);
+}
+
+if (API_BASE_URL && visitorCourse && offeringLists.length) {
+  fetch(`${API_BASE_URL}/api/offerings/`)
+    .then((response) => {
+      if (!response.ok) throw new Error("دریافت کلاس‌ها انجام نشد.");
+      return response.json();
+    })
+    .then(({ results }) => {
+      visitorCourse.replaceChildren();
+      const placeholder = document.createElement("option");
+      placeholder.value = "";
+      placeholder.textContent = "انتخاب کلاس موردنظر";
+      visitorCourse.append(placeholder);
+
+      offeringLists.forEach((list) => {
+        list.replaceChildren();
+      });
+
+      (results || []).forEach((item) => {
+        const option = document.createElement("option");
+        option.value = String(item.id);
+        option.textContent = item.category_title + " — " + item.title;
+        visitorCourse.append(option);
+
+        const list = document.querySelector(`.offering-list[data-category-id="${item.category_id}"]`);
+        if (!list) return;
+        const card = document.createElement("div");
+        card.className = "offering-item";
+        const title = document.createElement("h4");
+        title.textContent = item.title;
+        card.append(title);
+        if (item.description) {
+          const description = document.createElement("p");
+          description.className = "offering-description";
+          description.textContent = item.description;
+          card.append(description);
+        }
+        addOfferingDetail(card, "مدت", item.duration);
+        addOfferingDetail(card, "هزینه", item.price);
+        addOfferingDetail(card, "زمان", item.schedule);
+        addOfferingDetail(card, "مدرس", item.instructor);
+        if (item.capacity !== null && item.capacity !== undefined) {
+          addOfferingDetail(card, "ظرفیت", String(item.capacity) + " نفر");
+        }
+        const choose = document.createElement("button");
+        choose.type = "button";
+        choose.className = "offering-choose";
+        choose.textContent = "درخواست این کلاس";
+        choose.addEventListener("click", () => {
+          visitorCourse.value = String(item.id);
+          document.getElementById("contact").scrollIntoView({ behavior: "smooth" });
+          visitorCourse.focus({ preventScroll: true });
+        });
+        card.append(choose);
+        list.append(card);
+      });
+
+      offeringLists.forEach((list) => {
+        if (!list.children.length) {
+          const empty = document.createElement("span");
+          empty.className = "offering-empty";
+          empty.textContent = "هنوز کلاسی برای نمایش ثبت نشده است.";
+          list.append(empty);
+        }
+      });
+    })
+    .catch(() => {
+      offeringLists.forEach((list) => {
+        list.textContent = "فعلاً امکان دریافت فهرست کلاس‌ها وجود ندارد.";
+      });
+    });
+} else if (visitorCourse) {
+  visitorCourse.innerHTML = '<option value="">سامانه کلاس‌ها هنوز فعال نشده است</option>';
+}
+
 if (announcementList && API_BASE_URL) {
   fetch(`${API_BASE_URL}/api/announcements/`)
     .then((response) => {
@@ -73,7 +161,7 @@ if (contactForm && formNotice) {
       guardian_name: data.get("guardian_name"),
       guardian_phone: data.get("guardian_phone"),
       learner_first_name: data.get("learner_first_name"),
-      course_id: data.get("course_id"),
+      offering_id: data.get("offering_id"),
       note: data.get("note"),
       guardian_consent: document.getElementById("guardianConsent").checked,
       website: data.get("website")
