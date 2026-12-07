@@ -1,0 +1,18 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+{% block branding %}
+<div id="site-name" style="display:flex;align-items:center;gap:12px">
+  <img src="{% static 'academy_core/logo.svg' %}" alt="آکادمی نوین" style="width:42px;height:42px">
+  <span>پنل مدیریت آکادمی نوین</span>
+</div>
+{% endblock %}
+{% block extrastyle %}
+{{ block.super }}
+<style>
+:root{--primary:#155eef;--secondary:#123fb7;--link-fg:#155eef}
+#header{background:#13244a;color:#fff}
+#site-name{font-weight:800}
+.module h2,.module caption,.inline-group h2{background:#155eef}
+.button.default,.submit-row input.default{background:#155eef}
+</style>
+{% endblock %}
