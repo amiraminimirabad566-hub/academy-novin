@@ -1,4 +1,7 @@
-// پس از راه‌اندازی backend، نشانی کامل آن را بدون / پایانی در این متغیر قرار دهید.
-// نمونه: window.ACADEMY_API_URL = "https://your-backend.onrender.com";
+// نشانی API و پنل مدیران در صورت راه‌اندازی backend تنظیم می‌شوند.
 window.ACADEMY_API_URL = "";
-\n// پس از راه‌اندازی سرور، نشانی پنل مدیران اینجا قرار می‌گیرد.\nwindow.ACADEMY_ADMIN_URL = "";\n
+window.ACADEMY_ADMIN_URL = "";
+
+// نشانی عمومی endpoint فرم؛ رمز یا کلید محرمانه نیست.
+// والد/سرپرست باید فرم را ایجاد کند، ایمیل مدیر را تعیین کند و «Don't store» را فعال کند.
+window.ACADEMY_FORM_ENDPOINT = "";
