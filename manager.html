@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#155eef">
+  <title>ورود مدیران | آکادمی نوین</title>
+  <link rel="icon" type="image/svg+xml" href="logo.svg">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    body{min-height:100vh;background:#f4f7ff;display:grid;place-items:center;padding:24px}
+    .manager-entry{width:min(100%,520px);background:#fff;border:1px solid #e5ebf7;border-radius:22px;padding:34px;box-shadow:0 20px 60px #19386d12;text-align:center}
+    .manager-entry img{width:66px;height:66px}
+    .manager-entry h1{font-size:25px;color:#101c3a;margin:14px 0 8px}
+    .manager-entry p{font-size:13px;color:#6d7890;line-height:2}
+    .manager-entry .btn{width:100%;margin-top:12px}
+    .status{background:#fff8e8;color:#805b16;border:1px solid #f1dda9;border-radius:12px;padding:13px;margin:18px 0}
+    .small-link{display:inline-block;margin-top:18px;color:#155eef;font-size:12px}
+  </style>
+</head>
+<body>
+  <main class="manager-entry">
+    <img src="logo.svg" alt="لوگوی آکادمی نوین">
+    <h1>پنل مدیریت آکادمی نوین</h1>
+    <p>ورود امن مدیران و مدیریت دوره‌ها، کلاس‌ها و اطلاعیه‌ها</p>
+    <div id="managerStatus" class="status">در حال بررسی وضعیت پنل مدیریت…</div>
+    <a id="managerLogin" class="btn btn-primary" href="#" hidden>ورود به داشبورد مدیریت</a>
+    <a class="small-link" href="index.html">بازگشت به سایت</a>
+  </main>
+  <script src="config.js"></script>
+  <script>
+    (function () {
+      var api = (window.ACADEMY_API_URL || "").replace(/\/$/, "");
+      var admin = (window.ACADEMY_ADMIN_URL || api).replace(/\/$/, "");
+      var status = document.getElementById("managerStatus");
+      var button = document.getElementById("managerLogin");
+      if (admin) {
+        button.href = admin + "/manager/";
+        button.hidden = false;
+        status.textContent = "پنل مدیریت پیکربندی شده است. برای ورود، از نام کاربری و رمز عبور مدیر استفاده کنید.";
+      } else {
+        status.textContent = "بخش مدیریتی و داشبورد امن در کد سرور ساخته شده‌اند، اما سرور هنوز منتشر و به سایت متصل نشده است؛ بنابراین ورود فعلاً فعال نیست.";
+      }
+    })();
+  </script>
+</body>
+</html>
