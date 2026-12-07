@@ -29,3 +29,13 @@ if (contactForm && formNotice) {
     formNotice.setAttribute("role", "status");
   });
 }
+
+// Keep the navigation usable on small screens and close it with Escape.
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && mainNav && menuToggle) {
+    mainNav.classList.remove("open");
+    menuToggle.setAttribute("aria-expanded", "false");
+    menuToggle.setAttribute("aria-label", "باز کردن منو");
+    menuToggle.textContent = "☰";
+  }
+});
