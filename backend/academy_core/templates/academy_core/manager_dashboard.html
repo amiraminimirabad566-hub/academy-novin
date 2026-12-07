@@ -1,0 +1,43 @@
+{% extends "admin/base_site.html" %}
+{% block title %}داشبورد مدیریت | آکادمی نوین{% endblock %}
+{% block content %}
+<style>
+.manager-wrap{max-width:1100px;margin:12px auto 40px}
+.manager-intro{background:linear-gradient(120deg,#13244a,#155eef);color:#fff;padding:28px;border-radius:16px;margin-bottom:22px}
+.manager-intro h1{font-size:25px;margin:0 0 8px;color:#fff}
+.manager-intro p{margin:0;color:#e3ebff}
+.manager-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin:20px 0}
+.manager-stat,.manager-action{background:var(--body-bg,#fff);border:1px solid var(--border-color,#dfe6f2);border-radius:13px;padding:18px}
+.manager-stat strong{display:block;font-size:27px;color:#155eef}
+.manager-stat span{color:var(--body-quiet-color,#667085);font-size:13px}
+.manager-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.manager-action h2{font-size:16px;margin:0 0 7px}
+.manager-action p{font-size:13px;color:var(--body-quiet-color,#667085);min-height:42px}
+.manager-action a{display:inline-block;background:#155eef;color:#fff;padding:9px 14px;border-radius:8px;font-weight:700}
+.manager-note{background:#fff8e6;border:1px solid #f4d58c;padding:13px 16px;border-radius:10px;color:#735516;margin-top:18px}
+</style>
+<div class="manager-wrap">
+  <section class="manager-intro">
+    <h1>داشبورد مدیریت آکادمی نوین</h1>
+    <p>از این بخش می‌توانید دوره‌ها، کلاس‌ها و اطلاعیه‌های آکادمی را مدیریت کنید.</p>
+  </section>
+  <div class="manager-grid">
+    <div class="manager-stat"><strong>{{ course_count }}</strong><span>حوزه آموزشی</span></div>
+    <div class="manager-stat"><strong>{{ active_course_count }}</strong><span>حوزه فعال</span></div>
+    <div class="manager-stat"><strong>{{ offering_count }}</strong><span>کلاس و دوره</span></div>
+    <div class="manager-stat"><strong>{{ active_offering_count }}</strong><span>کلاس فعال</span></div>
+    <div class="manager-stat"><strong>{{ announcement_count }}</strong><span>اطلاعیه</span></div>
+    <div class="manager-stat"><strong>{{ published_announcement_count }}</strong><span>اطلاعیه منتشرشده</span></div>
+    <div class="manager-stat"><strong>{{ enrollment_count }}</strong><span>درخواست‌های ثبت‌شدهٔ قدیمی</span></div>
+    <div class="manager-stat"><strong>{{ new_enrollment_count }}</strong><span>درخواست جدید ثبت‌شده</span></div>
+  </div>
+  <div class="manager-actions">
+    <section class="manager-action"><h2>حوزه‌های آموزشی</h2><p>ویرایش نام، توضیحات، وضعیت و ترتیب چهار حوزه آموزشی.</p><a href="/admin/academy_core/course/">مدیریت حوزه‌ها</a></section>
+    <section class="manager-action"><h2>کلاس‌ها و دوره‌ها</h2><p>افزودن کلاس و تنظیم مدرس، زمان، مدت، هزینه و ظرفیت.</p><a href="/admin/academy_core/courseoffering/">مدیریت کلاس‌ها</a></section>
+    <section class="manager-action"><h2>اطلاعیه‌ها</h2><p>نوشتن اطلاعیه و تعیین زمان و وضعیت انتشار در سایت.</p><a href="/admin/academy_core/announcement/">مدیریت اطلاعیه‌ها</a></section>
+    <section class="manager-action"><h2>درخواست‌های ثبت‌شده</h2><p>این بخش فقط درخواست‌هایی را نشان می‌دهد که قبلاً در پایگاه داده ثبت شده‌اند.</p><a href="/admin/academy_core/enrollment/">مشاهده درخواست‌ها</a></section>
+    <section class="manager-action"><h2>حساب‌های مدیران</h2><p>ساخت حساب جداگانه و تعیین دسترسی برای اعضای مجاز مدیریت.</p><a href="/admin/auth/user/">مدیریت کاربران</a></section>
+  </div>
+  <div class="manager-note">توجه: فرم فعلی سایت برای ارسال ایمیلی طراحی شده و درخواست‌های جدید را در پایگاه داده ذخیره نمی‌کند؛ بنابراین درخواست‌های تازه در ایمیل مدیر دیده می‌شوند، نه در فهرست درخواست‌های این پنل.</div>
+</div>
+{% endblock %}
