@@ -6,10 +6,26 @@ from django.views.decorators.csrf import csrf_exempt
 from django.utils import timezone
 from django.core.cache import cache
 from django.conf import settings
+from django.contrib.admin.views.decorators import staff_member_required
+from django.shortcuts import render
 from .models import Announcement, Course, CourseOffering, Enrollment
 
 def _origin_allowed(request):
     return request.headers.get("Origin", "") in settings.CORS_ALLOWED_ORIGINS
+
+@staff_member_required(login_url="/admin/login/")
+def manager_dashboard(request):
+    context = {
+        "course_count": Course.objects.count(),
+        "active_course_count": Course.objects.filter(is_active=True).count(),
+        "offering_count": CourseOffering.objects.count(),
+        "active_offering_count": CourseOffering.objects.filter(is_active=True, category__is_active=True).count(),
+        "announcement_count": Announcement.objects.count(),
+        "published_announcement_count": Announcement.objects.filter(is_published=True, publish_at__lte=timezone.now()).count(),
+        "enrollment_count": Enrollment.objects.count(),
+        "new_enrollment_count": Enrollment.objects.filter(status="new").count(),
+    }
+    return render(request, "academy_core/manager_dashboard.html", context)
 
 @require_GET
 def health(request):
