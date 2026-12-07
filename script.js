@@ -9,8 +9,7 @@ const FORM_ENDPOINT = (window.ACADEMY_FORM_ENDPOINT || "").trim();
 const adminLink = document.getElementById("adminLink");
 
 if (adminLink && ADMIN_URL) {
-  adminLink.href = ADMIN_URL + "/admin/";
-  adminLink.hidden = false;
+  adminLink.href = "manager.html";
 }
 
 if (menuToggle && mainNav) {
