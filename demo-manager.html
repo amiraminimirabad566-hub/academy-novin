@@ -33,6 +33,36 @@ body{margin:0;background:#f5f7fc;color:var(--ink);font-family:Vazirmatn,Tahoma,s
 </style>
 </head>
 <body>
+<div id="demoLock" style="position:fixed;inset:0;z-index:99999;background:#f4f7ff;display:grid;place-items:center;padding:20px">
+ <form id="demoLockForm" style="width:min(100%,390px);background:white;border:1px solid #e4eaf5;border-radius:20px;padding:28px;box-shadow:0 18px 55px #18376b18;text-align:center">
+  <img src="logo.svg" alt="" style="width:58px;height:58px">
+  <h2 style="font-family:Tahoma,sans-serif;color:#17233e;font-size:21px">ورود به پنل آزمایشی</h2>
+  <p style="font:12px/2 Tahoma,sans-serif;color:#73809a">برای مشاهده نسخه نمایشی، رمز ورود را وارد کنید.</p>
+  <input id="demoPassword" type="password" autocomplete="current-password" required placeholder="رمز ورود آزمایشی" style="box-sizing:border-box;width:100%;padding:13px;border:1px solid #dce4f1;border-radius:10px;font:14px Tahoma;text-align:center;margin:12px 0">
+  <button type="submit" style="width:100%;border:0;border-radius:10px;background:#155eef;color:#fff;padding:13px;font: bold 13px Tahoma;cursor:pointer">ورود به پنل</button>
+  <p id="demoLockError" role="alert" style="display:none;color:#b42318;font:12px Tahoma;margin-top:12px">رمز واردشده درست نیست.</p>
+  <p style="font:10px/2 Tahoma,sans-serif;color:#8a94a8;margin-top:16px">این رمز فقط یک قفل ساده نمایشی است و امنیت واقعی ایجاد نمی‌کند.</p>
+ </form>
+</div>
+<style>
+body.demo-locked .demo-shell,body.demo-locked .toast{display:none!important}
+</style>
+<script>
+(function(){
+ document.body.classList.add("demo-locked");
+ var form=document.getElementById("demoLockForm");
+ form.addEventListener("submit",function(e){
+  e.preventDefault();
+  if(document.getElementById("demoPassword").value==="NovinDemo-1405"){
+   document.body.classList.remove("demo-locked");
+   document.getElementById("demoLock").remove();
+  }else{
+   document.getElementById("demoLockError").style.display="block";
+   document.getElementById("demoPassword").select();
+  }
+ });
+})();
+</script>
 <div class="demo-shell">
 <aside class="sidebar">
  <div class="brandline"><img src="logo.svg" alt=""><span>آکادمی نوین</span></div>
