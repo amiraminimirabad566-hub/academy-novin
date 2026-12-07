@@ -116,7 +116,7 @@
           <details class="faq-item"><summary>کلاس‌ها چه زمانی برگزار می‌شوند؟</summary><p>برنامه زمانی هنوز در وب‌سایت اعلام نشده است. برای دریافت برنامه به‌روز، از مسئولان آکادمی سؤال کنید.</p></details>
           <details class="faq-item"><summary>هزینه و شرایط ثبت‌نام چیست؟</summary><p>شهریه، ظرفیت، سن یا سطح موردنیاز و شرایط ثبت‌نام هنوز اعلام نشده‌اند؛ لطفاً پیش از تصمیم‌گیری اطلاعات رسمی را دریافت کنید.</p></details>
           <details class="faq-item"><summary>آکادمی در کجا قرار دارد؟</summary><p>آذربایجان غربی، ارومیه، روستای بالو.</p></details>
-          <details class="faq-item"><summary>آیا می‌توانم از طریق این سایت ثبت‌نام کنم؟</summary><p>در حال حاضر درخواست از طریق فرم فقط پس از راه‌اندازی سرور ثبت می‌شود و تأیید والد یا سرپرست لازم است.</p></details>
+          <details class="faq-item"><summary>آیا می‌توانم از طریق این سایت درخواست ثبت‌نام بدهم؟</summary><p>فرم درخواست در حال آماده‌سازی است. ارسال واقعی پس از تعیین راه ارتباطی آکادمی فعال می‌شود و تأیید والد یا سرپرست لازم است.</p></details>
         </div>
       </div>
     </section>
@@ -135,18 +135,23 @@
 
     <section class="contact section-pad" id="contact">
       <div class="container contact-grid">
-        <div class="contact-copy"><div class="section-kicker">ارتباط با ما <span>06</span></div><h2>قدم اول را<br><span>بردار.</span></h2><p>برای دریافت اطلاعات دوره‌ها، از راه ارتباطی رسمی آکادمی که در اختیار داری استفاده کن. اطلاعات تماس هنوز در این وب‌سایت ثبت نشده است.</p><div class="location-card"><span class="location-pin">⌖</span><div><small>نشانی آکادمی</small><strong>آذربایجان غربی، ارومیه، روستای بالو</strong></div></div></div>
-        <div class="contact-panel"><div class="panel-heading"><span class="panel-icon">✉</span><div><h3>درخواست اطلاعات</h3><p>درخواست اطلاعات با تأیید والد یا سرپرست</p></div></div>
+        <div class="contact-copy"><div class="section-kicker">ارتباط با ما <span>06</span></div><h2>قدم اول را<br><span>بردار.</span></h2><p>برای شروع، فرم درخواست را تکمیل کن. مسئولان آکادمی پس از فعال‌شدن راه ارتباطی با خانواده تماس می‌گیرند.</p><div class="location-card"><span class="location-pin">⌖</span><div><small>نشانی آکادمی</small><strong>آذربایجان غربی، ارومیه، روستای بالو</strong></div></div></div>
+        <div class="contact-panel"><div class="panel-heading"><span class="panel-icon">✉</span><div><h3>فرم درخواست ثبت‌نام</h3><p>فرم کوتاه و ساده برای شروع ثبت‌نام</p></div></div>
           <form id="contactForm">
-            <label for="guardianName">نام والد یا سرپرست</label><input id="guardianName" name="guardian_name" type="text" maxlength="100" placeholder="نام والد یا سرپرست" autocomplete="name" required>
-            <label for="guardianPhone">شماره تماس والد یا سرپرست</label><input id="guardianPhone" name="guardian_phone" type="tel" inputmode="tel" maxlength="20" placeholder="شماره تماس برای پیگیری" autocomplete="tel" required>
-            <label for="learnerFirstName">نام کوچک دانش‌آموز (اختیاری)</label><input id="learnerFirstName" name="learner_first_name" type="text" maxlength="60" placeholder="فقط نام کوچک">
-            <label for="visitorCourse">دوره مورد علاقه</label><select id="visitorCourse" name="offering_id" required><option value="">ابتدا یک کلاس فعال از بخش دوره‌ها انتخاب کنید</option></select>
-            <label for="visitorMessage">توضیح کوتاه (اختیاری)</label><textarea id="visitorMessage" name="note" rows="3" maxlength="500" placeholder="سؤال یا توضیح کوتاه شما"></textarea>
-            <label class="consent-label"><input id="guardianConsent" name="guardian_consent" type="checkbox" required> من والد یا سرپرست هستم و با ثبت این درخواست برای پیگیری آکادمی موافقم.</label>
-            <div class="honeypot" aria-hidden="true"><label for="website">این قسمت را خالی بگذارید</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
-            <button class="btn btn-primary submit-btn" type="submit">ارسال درخواست <span>←</span></button>
-            <p class="form-notice" id="formNotice">اطلاعات فقط برای پیگیری درخواست استفاده می‌شود. <a href="privacy.html">سیاست حریم خصوصی</a></p>
+            <label for="learnerFirstName">۱. نام کوچک متقاضی</label><input id="learnerFirstName" name="learner_first_name" type="text" maxlength="60" placeholder="نام کوچک متقاضی" autocomplete="given-name" required>
+            <label for="guardianName">۲. نام والد یا سرپرست</label><input id="guardianName" name="guardian_name" type="text" maxlength="100" placeholder="نام والد یا سرپرست" autocomplete="name" required>
+            <label for="guardianPhone">۳. شماره تماس والد یا سرپرست</label><input id="guardianPhone" name="guardian_phone" type="tel" inputmode="tel" maxlength="20" placeholder="شماره تماس برای پیگیری" autocomplete="tel" required>
+            <label for="visitorCourse">۴. دورهٔ موردنظر</label><select id="visitorCourse" name="course" required>
+              <option value="">انتخاب دوره</option>
+              <option value="کلاس‌های تقویتی">کلاس‌های تقویتی</option>
+              <option value="آموزش کامپیوتر">آموزش کامپیوتر</option>
+              <option value="آموزش ابتدایی زبان">آموزش ابتدایی زبان</option>
+              <option value="هوش مصنوعی">هوش مصنوعی</option>
+            </select>
+            <label for="visitorMessage">توضیحات (اختیاری)</label><textarea id="visitorMessage" name="note" rows="3" maxlength="500" placeholder="اگر سؤال یا توضیحی دارید، اینجا بنویسید"></textarea>
+            <label class="consent-label"><input id="guardianConsent" name="guardian_consent" type="checkbox" required> من والد یا سرپرست هستم و با پیگیری این درخواست موافقم.</label>
+            <button class="btn btn-primary submit-btn" type="submit">ثبت درخواست <span>←</span></button>
+            <p class="form-notice" id="formNotice" role="status">این فرم فعلاً پیش‌نمایش است؛ هنوز اطلاعاتی ارسال یا ذخیره نمی‌شود. <a href="privacy.html">سیاست حریم خصوصی</a></p>
           </form>
         </div>
       </div>
