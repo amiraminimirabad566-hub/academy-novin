@@ -5,8 +5,13 @@ const formNotice = document.getElementById("formNotice");
 const announcementList = document.getElementById("announcementList");
 const API_BASE_URL = (window.ACADEMY_API_URL || "").replace(/\/$/, "");
 const ADMIN_URL = (window.ACADEMY_ADMIN_URL || "").replace(/\/$/, "");
+const FORM_ENDPOINT = (window.ACADEMY_FORM_ENDPOINT || "").trim();
 const adminLink = document.getElementById("adminLink");
-if (adminLink && ADMIN_URL) { adminLink.href = ADMIN_URL + "/admin/"; adminLink.hidden = false; }
+
+if (adminLink && ADMIN_URL) {
+  adminLink.href = ADMIN_URL + "/admin/";
+  adminLink.hidden = false;
+}
 
 if (menuToggle && mainNav) {
   menuToggle.addEventListener("click", () => {
@@ -15,6 +20,7 @@ if (menuToggle && mainNav) {
     menuToggle.setAttribute("aria-label", isOpen ? "بستن منو" : "باز کردن منو");
     menuToggle.textContent = isOpen ? "×" : "☰";
   });
+
   mainNav.querySelectorAll("a").forEach((link) => {
     link.addEventListener("click", () => {
       mainNav.classList.remove("open");
@@ -24,6 +30,7 @@ if (menuToggle && mainNav) {
     });
   });
 }
+
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape" && mainNav && menuToggle) {
     mainNav.classList.remove("open");
@@ -32,9 +39,6 @@ document.addEventListener("keydown", (event) => {
     menuToggle.textContent = "☰";
   }
 });
-
-
-const visitorCourse = document.getElementById("visitorCourse");
 
 if (announcementList && API_BASE_URL) {
   fetch(`${API_BASE_URL}/api/announcements/`)
@@ -65,11 +69,52 @@ if (announcementList && API_BASE_URL) {
 }
 
 if (contactForm && formNotice) {
-  contactForm.addEventListener("submit", (event) => {
+  contactForm.addEventListener("submit", async (event) => {
     event.preventDefault();
+
     if (!contactForm.reportValidity()) return;
-    if (!document.getElementById("guardianConsent").checked) return;
-    formNotice.textContent = "ممنون! ظاهر فرم آماده است، اما ارسال واقعی هنوز فعال نشده؛ هیچ اطلاعاتی ذخیره یا ارسال نشد.";
-    formNotice.setAttribute("role", "status");
+
+    const consent = document.getElementById("guardianConsent");
+    if (!consent || !consent.checked) return;
+
+    if (!FORM_ENDPOINT) {
+      formNotice.textContent = "ارسال هنوز فعال نشده است. مدیر آکادمی باید نشانی اختصاصی فرم را پس از تنظیم عدم نگهداری اطلاعات وارد کند.";
+      return;
+    }
+
+    const submitButton = contactForm.querySelector('button[type="submit"]');
+    const originalButtonText = submitButton ? submitButton.textContent : "";
+    if (submitButton) {
+      submitButton.disabled = true;
+      submitButton.textContent = "در حال ارسال...";
+    }
+    formNotice.textContent = "درخواست در حال ارسال است؛ لطفاً صفحه را نبندید.";
+
+    try {
+      const payload = new FormData(contactForm);
+      payload.set("_subject", "درخواست جدید از وب‌سایت آکادمی نوین");
+      payload.set("_url", window.location.href);
+
+      const response = await fetch(FORM_ENDPOINT, {
+        method: "POST",
+        headers: { "Accept": "application/json" },
+        body: payload
+      });
+
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok || result.ok === false) {
+        throw new Error(result.error || "ارسال انجام نشد");
+      }
+
+      contactForm.reset();
+      formNotice.textContent = "درخواست شما ارسال شد. مدیر آکادمی از طریق ایمیل آن را دریافت می‌کند. لطفاً برای پیگیری منتظر تماس بمانید.";
+    } catch (error) {
+      formNotice.textContent = "ارسال انجام نشد. لطفاً کمی بعد دوباره تلاش کنید یا از راه ارتباطی رسمی آکادمی پیگیری کنید.";
+    } finally {
+      if (submitButton) {
+        submitButton.disabled = false;
+        submitButton.textContent = originalButtonText;
+      }
+    }
   });
 }
