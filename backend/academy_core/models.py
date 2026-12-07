@@ -16,6 +16,28 @@ class Course(models.Model):
     def __str__(self):
         return self.title
 
+class CourseOffering(models.Model):
+    category = models.ForeignKey(Course, on_delete=models.CASCADE, related_name="offerings", verbose_name="حوزه آموزشی")
+    title = models.CharField("عنوان کلاس", max_length=140)
+    description = models.TextField("توضیحات", blank=True)
+    duration = models.CharField("مدت دوره", max_length=80, blank=True)
+    price = models.CharField("هزینه دوره", max_length=80, blank=True)
+    schedule = models.CharField("زمان برگزاری", max_length=160, blank=True)
+    instructor = models.CharField("نام مدرس", max_length=100, blank=True)
+    capacity = models.PositiveSmallIntegerField("ظرفیت کلاس", null=True, blank=True)
+    is_active = models.BooleanField("نمایش در سایت", default=True)
+    sort_order = models.PositiveSmallIntegerField("ترتیب نمایش", default=0)
+    created_at = models.DateTimeField("تاریخ ایجاد", auto_now_add=True)
+
+    class Meta:
+        ordering = ["category__sort_order", "sort_order", "id"]
+        verbose_name = "کلاس / دوره آموزشی"
+        verbose_name_plural = "کلاس‌ها و دوره‌های آموزشی"
+
+    def __str__(self):
+        return self.category.title + " — " + self.title
+
+
 class Enrollment(models.Model):
     STATUS_CHOICES = [
         ("new", "جدید"), ("contacted", "تماس گرفته شد"),
@@ -24,7 +46,8 @@ class Enrollment(models.Model):
     guardian_name = models.CharField("نام والد/سرپرست", max_length=100)
     guardian_phone = models.CharField("شماره تماس والد/سرپرست", max_length=20)
     learner_first_name = models.CharField("نام کوچک دانش‌آموز (اختیاری)", max_length=60, blank=True)
-    course = models.ForeignKey(Course, on_delete=models.PROTECT, verbose_name="دوره درخواستی")
+    course = models.ForeignKey(Course, on_delete=models.PROTECT, verbose_name="حوزه آموزشی")
+    offering = models.ForeignKey(CourseOffering, on_delete=models.SET_NULL, null=True, blank=True, verbose_name="کلاس انتخاب‌شده")
     note = models.CharField("توضیح کوتاه", max_length=500, blank=True)
     guardian_consent = models.BooleanField("تأیید سرپرست", default=False)
     status = models.CharField("وضعیت درخواست", max_length=12, choices=STATUS_CHOICES, default="new")
