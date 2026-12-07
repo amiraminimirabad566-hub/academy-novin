@@ -26,6 +26,7 @@
         <a href="#courses">دوره‌ها</a>
         <a href="#benefits">مزیت‌ها</a>
         <a href="#faq">سؤالات</a>
+        <a href="#announcements">اطلاعیه‌ها</a>
         <a href="#contact">ارتباط با ما</a>
       </nav>
       <a class="nav-cta" href="#contact">درخواست مشاوره <span>←</span></a>
@@ -120,16 +121,32 @@
       </div>
     </section>
 
+    <section class="announcements section-pad" id="announcements">
+      <div class="container">
+        <div class="section-heading">
+          <div><div class="section-kicker">تازه‌های آکادمی <span>05</span></div><h2>اطلاعیه‌ها</h2></div>
+          <p>خبرها و اطلاعیه‌های رسمی<br>پس از انتشار مدیر نمایش داده می‌شوند.</p>
+        </div>
+        <div class="announcement-list" id="announcementList">
+          <p class="announcement-empty">برای مشاهده اطلاعیه‌های جدید، پس از فعال‌شدن سامانه مدیریت دوباره به این بخش سر بزنید.</p>
+        </div>
+      </div>
+    </section>
+
     <section class="contact section-pad" id="contact">
       <div class="container contact-grid">
         <div class="contact-copy"><div class="section-kicker">ارتباط با ما <span>04</span></div><h2>قدم اول را<br><span>بردار.</span></h2><p>برای دریافت اطلاعات دوره‌ها، از راه ارتباطی رسمی آکادمی که در اختیار داری استفاده کن. اطلاعات تماس هنوز در این وب‌سایت ثبت نشده است.</p><div class="location-card"><span class="location-pin">⌖</span><div><small>نشانی آکادمی</small><strong>آذربایجان غربی، ارومیه، روستای بالو</strong></div></div></div>
         <div class="contact-panel"><div class="panel-heading"><span class="panel-icon">✉</span><div><h3>درخواست اطلاعات</h3><p>فرم نمونه برای نسخه اولیه وب‌سایت</p></div></div>
           <form id="contactForm">
-            <label for="visitorName">نام</label><input id="visitorName" name="name" type="text" placeholder="نام خود را وارد کنید" required>
-            <label for="visitorCourse">دوره مورد علاقه</label><select id="visitorCourse" name="course" required><option value="">انتخاب دوره</option><option>کلاس‌های تقویتی</option><option>آموزش کامپیوتر</option><option>آموزش ابتدایی زبان</option><option>هوش مصنوعی</option></select>
-            <label for="visitorMessage">پیام (اختیاری)</label><textarea id="visitorMessage" name="message" rows="3" placeholder="سؤال یا توضیح کوتاه شما"></textarea>
-            <button class="btn btn-primary submit-btn" type="submit">ثبت درخواست آزمایشی <span>←</span></button>
-            <p class="form-notice" id="formNotice">توجه: این فرم هنوز به سرور متصل نیست و اطلاعات را ارسال یا ذخیره نمی‌کند.</p>
+            <label for="guardianName">نام والد یا سرپرست</label><input id="guardianName" name="guardian_name" type="text" maxlength="100" placeholder="نام والد یا سرپرست" autocomplete="name" required>
+            <label for="guardianPhone">شماره تماس والد یا سرپرست</label><input id="guardianPhone" name="guardian_phone" type="tel" inputmode="tel" maxlength="20" placeholder="شماره تماس برای پیگیری" autocomplete="tel" required>
+            <label for="learnerFirstName">نام کوچک دانش‌آموز (اختیاری)</label><input id="learnerFirstName" name="learner_first_name" type="text" maxlength="60" placeholder="فقط نام کوچک">
+            <label for="visitorCourse">دوره مورد علاقه</label><select id="visitorCourse" name="course_id" required><option value="">انتخاب دوره</option><option value="1">کلاس‌های تقویتی</option><option value="2">آموزش کامپیوتر</option><option value="3">آموزش ابتدایی زبان</option><option value="4">هوش مصنوعی</option></select>
+            <label for="visitorMessage">توضیح کوتاه (اختیاری)</label><textarea id="visitorMessage" name="note" rows="3" maxlength="500" placeholder="سؤال یا توضیح کوتاه شما"></textarea>
+            <label class="consent-label"><input id="guardianConsent" name="guardian_consent" type="checkbox" required> من والد یا سرپرست هستم و با ثبت این درخواست برای پیگیری آکادمی موافقم.</label>
+            <div class="honeypot" aria-hidden="true"><label for="website">این قسمت را خالی بگذارید</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
+            <button class="btn btn-primary submit-btn" type="submit">ارسال درخواست <span>←</span></button>
+            <p class="form-notice" id="formNotice">این فرم پس از اتصال backend فعال می‌شود. اطلاعات دانش‌آموزان فقط با تأیید والد یا سرپرست ثبت می‌شود.</p>
           </form>
         </div>
       </div>
@@ -137,6 +154,7 @@
   </main>
 
   <footer class="site-footer"><div class="container footer-main"><a class="brand footer-brand" href="#home"><span class="brand-mark">ن</span><span><strong>آکادمی نوین</strong><small>یادگیری برای آینده</small></span></a><p>هر روز، فرصتی برای یادگیری.</p><a href="#home" class="back-top">بازگشت به بالا ↑</a></div><div class="container footer-bottom"><span>© آکادمی نوین</span><span>ارومیه، روستای بالو</span></div></footer>
+  <script src="config.js"></script>
   <script src="script.js"></script>
 </body>
 </html>
