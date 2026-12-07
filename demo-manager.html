@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#155eef">
+<title>پنل آزمایشی مدیریت | آکادمی نوین</title>
+<link rel="icon" type="image/svg+xml" href="logo.svg">
+<link rel="stylesheet" href="styles.css">
+<style>
+:root{--ink:#17233e;--muted:#75819a;--line:#e7ecf5;--blue:#155eef;--pale:#f4f7ff}
+body{margin:0;background:#f5f7fc;color:var(--ink);font-family:Vazirmatn,Tahoma,sans-serif}
+.demo-shell{min-height:100vh;display:grid;grid-template-columns:250px 1fr}
+.sidebar{background:#101d3b;color:#fff;padding:26px 18px;display:flex;flex-direction:column;gap:22px}
+.brandline{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px}.brandline img{width:42px;height:42px;background:#fff;border-radius:12px;padding:4px}
+.demo-tag{font-size:11px;color:#c7d5ff;background:#263b68;border-radius:20px;padding:7px 10px;width:max-content}
+.navlist{display:grid;gap:7px}.navlist button{border:0;background:transparent;color:#d9e3fa;text-align:right;padding:12px;border-radius:10px;font:inherit;cursor:pointer}.navlist button.active,.navlist button:hover{background:#233b6e;color:#fff}
+.sidebar-foot{margin-top:auto;color:#aab8d7;font-size:11px;line-height:2}
+.main{min-width:0}.topbar{background:#fff;border-bottom:1px solid var(--line);padding:16px 28px;display:flex;align-items:center;justify-content:space-between;gap:12px}.topbar strong{font-size:16px}.topbar small{display:block;color:var(--muted);font-size:11px;margin-top:3px}
+.top-actions{display:flex;align-items:center;gap:10px}.pill{border:1px solid #f1d99b;background:#fff8e8;color:#825d12;border-radius:30px;padding:7px 11px;font-size:11px}
+.content{padding:28px;max-width:1250px;margin:auto}.notice{background:#fff8e8;border:1px solid #f0dfb5;color:#795817;border-radius:13px;padding:13px 15px;font-size:12px;line-height:2;margin-bottom:22px}
+.section{display:none}.section.active{display:block}.heading{display:flex;justify-content:space-between;align-items:end;gap:12px;margin-bottom:20px}.heading h1{font-size:24px;margin:0 0 5px}.heading p{margin:0;color:var(--muted);font-size:12px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-bottom:20px}.stat,.panel,.item-card{background:#fff;border:1px solid var(--line);border-radius:15px;padding:17px}.stat span{font-size:11px;color:var(--muted)}.stat strong{display:block;font-size:27px;margin-top:9px}
+.panel h3{margin:0 0 14px;font-size:15px}.grid-two{display:grid;grid-template-columns:1.2fr .8fr;gap:14px}
+.row-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font-size:12px}.row-item:last-child{border:0}.muted{color:var(--muted)}.status{font-size:10px;border-radius:20px;padding:5px 9px;background:#eaf7ef;color:#237245}
+.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:14px}.btn{border:0;border-radius:10px;background:var(--blue);color:#fff;padding:10px 14px;font:inherit;font-size:12px;cursor:pointer}.btn.secondary{background:#edf2ff;color:#234a9d}.btn.ghost{background:#f1f3f8;color:#46536c}.btn.danger{background:#fff0f0;color:#a12b2b}
+.table-wrap{overflow:auto;background:#fff;border:1px solid var(--line);border-radius:14px}table{width:100%;border-collapse:collapse;min-width:550px}th,td{text-align:right;padding:13px 15px;border-bottom:1px solid var(--line);font-size:12px}th{background:#fafbfe;color:#6b7891;font-weight:600}tr:last-child td{border-bottom:0}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field{display:grid;gap:6px}.field label{font-size:11px;color:#5e6b83}.field input,.field select,.field textarea{border:1px solid #dfe5ef;border-radius:9px;padding:10px;font:inherit;font-size:12px;background:#fff;color:var(--ink);min-width:0}.field.full{grid-column:1/-1}.empty{color:var(--muted);font-size:12px;padding:15px;text-align:center}
+.toast{position:fixed;bottom:20px;left:20px;background:#17233e;color:#fff;border-radius:10px;padding:12px 16px;font-size:12px;display:none}
+@media(max-width:850px){.demo-shell{grid-template-columns:1fr}.sidebar{padding:13px;gap:12px}.brandline{font-size:14px}.navlist{display:flex;overflow:auto}.navlist button{white-space:nowrap;padding:9px 11px}.sidebar-foot{display:none}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-two{grid-template-columns:1fr}.content{padding:18px}.topbar{padding:13px 18px}}
+@media(max-width:480px){.heading{align-items:start;flex-direction:column}.heading h1{font-size:21px}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.top-actions .pill{display:none}}
+</style>
+</head>
+<body>
+<div class="demo-shell">
+<aside class="sidebar">
+ <div class="brandline"><img src="logo.svg" alt=""><span>آکادمی نوین</span></div>
+ <span class="demo-tag">نسخه نمایشی · اطلاعات ساختگی</span>
+ <nav class="navlist" aria-label="منوی مدیریت">
+  <button class="active" data-page="dashboard">نمای کلی</button>
+  <button data-page="courses">دوره‌ها</button>
+  <button data-page="classes">کلاس‌ها</button>
+  <button data-page="announcements">اطلاعیه‌ها</button>
+  <button data-page="requests">درخواست‌ها</button>
+ </nav>
+ <div class="sidebar-foot">این پنل فقط برای نمایش ظاهر و آزمایش تعامل‌هاست؛ ورود امن و ذخیره‌سازی سروری ندارد.</div>
+</aside>
+<main class="main">
+ <header class="topbar"><div><strong id="pageTitle">نمای کلی</strong><small>داشبورد آزمایشی مدیریت</small></div><div class="top-actions"><span class="pill">دموی غیرواقعی</span><a class="btn ghost" href="manager.html">بازگشت</a></div></header>
+ <div class="content">
+  <div class="notice"><strong>توجه:</strong> این نسخه آزمایشی است. اطلاعات نمونه ساختگی‌اند و هر تغییری فقط تا زمان باز بودن همین صفحه در حافظه مرورگر می‌ماند. هیچ اطلاعات واقعی دانش‌آموز یا والدین را وارد نکنید.</div>
+  <section class="section active" id="dashboard">
+   <div class="heading"><div><h1>سلام، مدیر آکادمی</h1><p>خلاصه وضعیت نمایشی سامانه</p></div></div>
+   <div class="stats">
+    <div class="stat"><span>حوزه‌های آموزشی</span><strong id="statCourses">۴</strong></div>
+    <div class="stat"><span>کلاس‌های نمونه</span><strong id="statClasses">۳</strong></div>
+    <div class="stat"><span>اطلاعیه‌ها</span><strong id="statNews">۲</strong></div>
+    <div class="stat"><span>درخواست‌های نمونه</span><strong>۲</strong></div>
+   </div>
+   <div class="grid-two">
+    <div class="panel"><h3>دسترسی سریع</h3><div class="row-item"><span>مدیریت دوره‌ها</span><button class="btn secondary" data-go="courses">مشاهده</button></div><div class="row-item"><span>مدیریت کلاس‌ها</span><button class="btn secondary" data-go="classes">مشاهده</button></div><div class="row-item"><span>انتشار اطلاعیه</span><button class="btn secondary" data-go="announcements">مشاهده</button></div></div>
+    <div class="panel"><h3>وضعیت سامانه</h3><div class="row-item"><span>نوع پنل</span><span class="status">آزمایشی</span></div><div class="row-item"><span>اتصال پایگاه داده</span><span class="muted">ندارد</span></div><div class="row-item"><span>ورود امن مدیر</span><span class="muted">در نسخه اصلی</span></div></div>
+   </div>
+  </section>
+  <section class="section" id="courses">
+   <div class="heading"><div><h1>دوره‌های آموزشی</h1><p>حوزه‌های اصلی آکادمی</p></div></div>
+   <div class="toolbar"><button class="btn" id="addCourse">افزودن دوره نمونه</button></div>
+   <div class="table-wrap"><table><thead><tr><th>عنوان دوره</th><th>وضعیت</th><th>عملیات</th></tr></thead><tbody id="courseRows"></tbody></table></div>
+  </section>
+  <section class="section" id="classes">
+   <div class="heading"><div><h1>کلاس‌ها</h1><p>افزودن و حذف کلاس‌های نمایشی</p></div></div>
+   <div class="panel" style="margin-bottom:14px"><form id="classForm" class="form-grid"><div class="field"><label for="className">عنوان کلاس</label><input id="className" maxlength="80" required placeholder="مثلاً مبانی کامپیوتر"></div><div class="field"><label for="classCategory">حوزه آموزشی</label><select id="classCategory"><option>کلاس‌های تقویتی</option><option>آموزش کامپیوتر</option><option>آموزش ابتدایی زبان</option><option>هوش مصنوعی</option></select></div><div class="field full"><button class="btn" type="submit">افزودن به فهرست آزمایشی</button></div></form></div>
+   <div class="table-wrap"><table><thead><tr><th>عنوان کلاس</th><th>حوزه</th><th>عملیات</th></tr></thead><tbody id="classRows"></tbody></table></div>
+  </section>
+  <section class="section" id="announcements">
+   <div class="heading"><div><h1>اطلاعیه‌ها</h1><p>ساخت اطلاعیه نمایشی</p></div></div>
+   <div class="panel" style="margin-bottom:14px"><form id="newsForm" class="form-grid"><div class="field full"><label for="newsTitle">عنوان اطلاعیه</label><input id="newsTitle" maxlength="100" required placeholder="عنوان اطلاعیه"></div><div class="field full"><label for="newsBody">متن اطلاعیه</label><textarea id="newsBody" rows="3" maxlength="400" required placeholder="متن کوتاه اطلاعیه"></textarea></div><div class="field full"><button class="btn" type="submit">افزودن اطلاعیه آزمایشی</button></div></form></div>
+   <div id="newsCards" class="grid-two"></div>
+  </section>
+  <section class="section" id="requests">
+   <div class="heading"><div><h1>درخواست‌های ثبت‌نام</h1><p>فقط نمونه‌های ساختگی برای نمایش جدول</p></div></div>
+   <div class="table-wrap"><table><thead><tr><th>شناسه</th><th>نام نمایشی</th><th>دوره</th><th>وضعیت نمونه</th></tr></thead><tbody><tr><td>#DEMO-01</td><td>متقاضی نمونه اول</td><td>آموزش کامپیوتر</td><td><span class="status">جدید</span></td></tr><tr><td>#DEMO-02</td><td>متقاضی نمونه دوم</td><td>کلاس‌های تقویتی</td><td><span class="status">در حال بررسی</span></td></tr></tbody></table></div>
+  </section>
+ </div>
+</main>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+(function(){
+ const data={courses:["کلاس‌های تقویتی","آموزش کامپیوتر","آموزش ابتدایی زبان","هوش مصنوعی"],classes:[{name:"ریاضی پایه",category:"کلاس‌های تقویتی"},{name:"مهارت‌های پایه کامپیوتر",category:"آموزش کامپیوتر"},{name:"زبان انگلیسی مقدماتی",category:"آموزش ابتدایی زبان"}],news:[{title:"اطلاعیه نمونه آکادمی",body:"این متن صرفاً برای نمایش نحوه انتشار اطلاعیه در پنل آزمایشی است."},{title:"به‌روزرسانی دوره‌ها",body:"جزئیات کلاس‌ها در نسخه واقعی پس از تأیید مدیر منتشر می‌شود."}]};
+ const $=id=>document.getElementById(id);
+ function toast(s){const t=$("toast");t.textContent=s;t.style.display="block";setTimeout(()=>t.style.display="none",2200)}
+ function render(){
+  $("courseRows").innerHTML=data.courses.map((x,i)=>'<tr><td>'+safe(x)+'</td><td><span class="status">فعال نمونه</span></td><td><button class="btn danger" data-remove-course="'+i+'">حذف از دمو</button></td></tr>').join("");
+  $("classRows").innerHTML=data.classes.map((x,i)=>'<tr><td>'+safe(x.name)+'</td><td>'+safe(x.category)+'</td><td><button class="btn danger" data-remove-class="'+i+'">حذف از دمو</button></td></tr>').join("");
+  $("newsCards").innerHTML=data.news.map((x,i)=>'<article class="item-card"><h3>'+safe(x.title)+'</h3><p class="muted" style="font-size:12px;line-height:2">'+safe(x.body)+'</p><button class="btn danger" data-remove-news="'+i+'">حذف از دمو</button></article>').join("")||'<p class="empty">هنوز اطلاعیه‌ای در این دمو نیست.</p>';
+  $("statCourses").textContent=data.courses.length;$("statClasses").textContent=data.classes.length;$("statNews").textContent=data.news.length;
+ }
+ function safe(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+ function show(id){document.querySelectorAll(".section").forEach(s=>s.classList.toggle("active",s.id===id));document.querySelectorAll("[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===id));$("pageTitle").textContent=({dashboard:"نمای کلی",courses:"دوره‌ها",classes:"کلاس‌ها",announcements:"اطلاعیه‌ها",requests:"درخواست‌ها"})[id]||"مدیریت";window.scrollTo(0,0)}
+ document.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>show(b.dataset.page)));
+ document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>show(b.dataset.go)));
+ $("addCourse").addEventListener("click",()=>{const v=prompt("عنوان دوره نمونه را وارد کنید:");if(v&&v.trim()){data.courses.push(v.trim().slice(0,80));render();toast("دوره فقط به فهرست نمایشی اضافه شد.");}});
+ $("classForm").addEventListener("submit",e=>{e.preventDefault();data.classes.push({name:$("className").value.trim(),category:$("classCategory").value});e.target.reset();render();toast("کلاس در همین صفحه اضافه شد.");});
+ $("newsForm").addEventListener("submit",e=>{e.preventDefault();data.news.unshift({title:$("newsTitle").value.trim(),body:$("newsBody").value.trim()});e.target.reset();render();toast("اطلاعیه فقط در دمو ساخته شد.");});
+ document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;for(const [attr,key] of [["data-remove-course","courses"],["data-remove-class","classes"],["data-remove-news","news"]])if(b.hasAttribute(attr)){data[key].splice(Number(b.getAttribute(attr)),1);render();toast("از فهرست آزمایشی حذف شد.");}});
+ render();
+})();
+</script>
+</body>
+</html>
