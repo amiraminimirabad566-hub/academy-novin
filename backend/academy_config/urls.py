@@ -4,6 +4,7 @@ from academy_core import views
 
 urlpatterns = [
     path("admin/", admin.site.urls),
+    path("manager/", views.manager_dashboard, name="manager_dashboard"),
     path("api/courses/", views.courses, name="courses"),
     path("api/offerings/", views.offerings, name="offerings"),
     path("api/announcements/", views.announcements, name="announcements"),
