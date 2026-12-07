@@ -22,3 +22,9 @@
 .offering-choose:hover{background:#dce8ff}
 .course-card{height:auto}
 \n.brand-logo{filter:drop-shadow(0 5px 10px #155eef20)}\n
+.header-actions{display:flex;align-items:center;gap:12px}
+.admin-link{font-size:12px;font-weight:700;color:#155eef;padding:9px 12px;border:1px solid #dce6ff;border-radius:10px}
+.admin-link:hover{background:#f4f7ff}
+[hidden]{display:none!important}
+.footer-brand .brand-logo{width:44px;height:44px}
+@media(max-width:900px){.header-actions{gap:7px}.admin-link{font-size:11px;padding:7px 8px}}
