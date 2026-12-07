@@ -5,6 +5,7 @@ from academy_core import views
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("api/courses/", views.courses, name="courses"),
+    path("api/offerings/", views.offerings, name="offerings"),
     path("api/announcements/", views.announcements, name="announcements"),
     path("api/enrollments/", views.create_enrollment, name="create_enrollment"),
     path("api/health/", views.health, name="health"),
