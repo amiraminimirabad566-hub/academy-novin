@@ -61,7 +61,7 @@ def create_enrollment(request):
     if data.get("website"):
         return JsonResponse({"ok": True, "message": "درخواست ثبت شد."})
     guardian = str(data.get("guardian_name", "")).strip()
-    phone = re.sub(r"[\\s()-]", "", str(data.get("guardian_phone", "")))
+    phone = re.sub(r"[\s()-]", "", str(data.get("guardian_phone", "")))
     first_name = str(data.get("learner_first_name", "")).strip()
     note = str(data.get("note", "")).strip()
     try:
@@ -74,7 +74,7 @@ def create_enrollment(request):
         course_id = 0
     if len(guardian) < 2 or len(guardian) > 100:
         return JsonResponse({"error": "نام والد یا سرپرست را درست وارد کنید."}, status=400)
-    if not re.fullmatch(r"\\+?[0-9]{8,15}", phone):
+    if not re.fullmatch(r"\+?[0-9]{8,15}", phone):
         return JsonResponse({"error": "شماره تماس معتبر نیست."}, status=400)
     if not data.get("guardian_consent"):
         return JsonResponse({"error": "تأیید والد یا سرپرست الزامی است."}, status=400)
