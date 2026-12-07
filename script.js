@@ -3,7 +3,7 @@ const mainNav = document.getElementById("mainNav");
 const contactForm = document.getElementById("contactForm");
 const formNotice = document.getElementById("formNotice");
 const announcementList = document.getElementById("announcementList");
-const API_BASE_URL = (window.ACADEMY_API_URL || "").replace(/\/$/, "");
+const API_BASE_URL = (window.ACADEMY_API_URL || "").replace(/\/$/, "");\nconst ADMIN_URL = (window.ACADEMY_ADMIN_URL || "").replace(/\/$/, "");\nconst adminLink = document.getElementById("adminLink");\nif (adminLink && ADMIN_URL) { adminLink.href = ADMIN_URL + "/admin/"; adminLink.hidden = false; }
 
 if (menuToggle && mainNav) {
   menuToggle.addEventListener("click", () => {
