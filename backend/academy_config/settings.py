@@ -3,7 +3,9 @@ from pathlib import Path
 import dj_database_url
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-SECRET_KEY = os.environ.get("SECRET_KEY", "unsafe-development-key-change-before-deploy")
+SECRET_KEY = os.environ.get("SECRET_KEY") or ("unsafe-development-key-change-before-deploy" if os.environ.get("DEBUG", "False").lower() == "true" else None)
+if not SECRET_KEY:
+    raise RuntimeError("Set a strong SECRET_KEY environment variable before production startup.")
 DEBUG = os.environ.get("DEBUG", "False").lower() == "true"
 ALLOWED_HOSTS = [h.strip() for h in os.environ.get("ALLOWED_HOSTS", ".onrender.com,localhost,127.0.0.1").split(",") if h.strip()]
 
