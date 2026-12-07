@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 180" role="img" aria-labelledby="title desc">
+<title id="title">لوگوی آکادمی نوین</title><desc id="desc">نماد کتاب و مسیر رشد به رنگ آبی</desc>
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2878ff"/><stop offset="1" stop-color="#123fb7"/></linearGradient></defs>
+<rect x="8" y="8" width="164" height="164" rx="42" fill="url(#g)"/>
+<path d="M47 54c24-9 44-5 61 8v72c-17-13-37-17-61-8z" fill="none" stroke="#fff" stroke-width="8" stroke-linejoin="round"/>
+<path d="M133 54c-10-4-18-5-26-3v83c8-2 16-1 26 3z" fill="none" stroke="#fff" stroke-width="8" stroke-linejoin="round"/>
+<path d="M89 47c15-19 33-21 49-18-2 17-11 30-28 37" fill="none" stroke="#bfe0ff" stroke-width="7" stroke-linecap="round"/>
+<path d="M108 67l17-19" stroke="#bfe0ff" stroke-width="7" stroke-linecap="round"/>
+<text x="610" y="91" text-anchor="end" font-family="Tahoma, sans-serif" font-size="54" font-weight="800" fill="#13244a">آکادمی نوین</text>
+<text x="610" y="132" text-anchor="end" font-family="Tahoma, sans-serif" font-size="23" font-weight="500" fill="#6d7890">یادگیری برای آینده</text>
+</svg>
