@@ -17,6 +17,8 @@
     .manager-entry .btn{width:100%;margin-top:12px}
     .status{background:#fff8e8;color:#805b16;border:1px solid #f1dda9;border-radius:12px;padding:13px;margin:18px 0}
     .small-link{display:inline-block;margin-top:18px;color:#155eef;font-size:12px}
+    .demo-link{display:block;background:#edf2ff;color:#194da9;border-radius:11px;padding:12px;margin-top:12px;font-size:13px;font-weight:700}
+    .hint{font-size:11px!important;color:#8a94a8!important}
   </style>
 </head>
 <body>
@@ -25,7 +27,9 @@
     <h1>پنل مدیریت آکادمی نوین</h1>
     <p>ورود امن مدیران و مدیریت دوره‌ها، کلاس‌ها و اطلاعیه‌ها</p>
     <div id="managerStatus" class="status">در حال بررسی وضعیت پنل مدیریت…</div>
-    <a id="managerLogin" class="btn btn-primary" href="#" hidden>ورود به داشبورد مدیریت</a>
+    <a id="managerLogin" class="btn btn-primary" href="#" hidden>ورود به داشبورد اصلی</a>
+    <a class="demo-link" href="demo-manager.html">مشاهده پنل مدیریت آزمایشی</a>
+    <p class="hint">پنل آزمایشی فقط برای نمایش است؛ اطلاعات آن ذخیره نمی‌شود و ورود واقعی ندارد.</p>
     <a class="small-link" href="index.html">بازگشت به سایت</a>
   </main>
   <script src="config.js"></script>
@@ -38,9 +42,9 @@
       if (admin) {
         button.href = admin + "/manager/";
         button.hidden = false;
-        status.textContent = "پنل مدیریت پیکربندی شده است. برای ورود، از نام کاربری و رمز عبور مدیر استفاده کنید.";
+        status.textContent = "پنل اصلی پیکربندی شده است. برای ورود، از نام کاربری و رمز عبور مدیر استفاده کنید.";
       } else {
-        status.textContent = "بخش مدیریتی و داشبورد امن در کد سرور ساخته شده‌اند، اما سرور هنوز منتشر و به سایت متصل نشده است؛ بنابراین ورود فعلاً فعال نیست.";
+        status.textContent = "پنل اصلی هنوز به سرور متصل نشده است. تا زمان انتشار سرور می‌توانید نسخه آزمایشی را مشاهده کنید.";
       }
     })();
   </script>
