@@ -83,12 +83,12 @@
           <p>مسیر مورد علاقه‌ات را انتخاب کن؛<br>هر قدم، شروع یک تجربه تازه است.</p>
         </div>
         <div class="course-grid">
-          <article class="course-card course-blue"><div class="course-number">01</div><div class="course-icon">✎</div><h3>کلاس‌های تقویتی</h3><p>برای مرور درس‌ها، تقویت پایه‌های درسی و یادگیری بهتر مفاهیم مدرسه.</p><a href="#contact" aria-label="درخواست اطلاعات کلاس‌های تقویتی">اطلاعات بیشتر <span>←</span></a></article>
-          <article class="course-card course-violet"><div class="course-number">02</div><div class="course-icon">⌘</div><h3>آموزش کامپیوتر</h3><p>آشنایی با مهارت‌های کاربردی کامپیوتر و دنیای فناوری.</p><a href="#contact" aria-label="درخواست اطلاعات آموزش کامپیوتر">اطلاعات بیشتر <span>←</span></a></article>
-          <article class="course-card course-cyan"><div class="course-number">03</div><div class="course-icon">文</div><h3>آموزش ابتدایی زبان</h3><p>شروع یادگیری زبان از پایه و آشنایی با واژه‌ها و عبارت‌های پرکاربرد.</p><a href="#contact" aria-label="درخواست اطلاعات آموزش زبان">اطلاعات بیشتر <span>←</span></a></article>
-          <article class="course-card course-orange"><div class="course-number">04</div><div class="course-icon">✧</div><h3>هوش مصنوعی</h3><p>آشنایی مقدماتی با هوش مصنوعی و کاربردهای آن در زندگی و یادگیری.</p><a href="#contact" aria-label="درخواست اطلاعات هوش مصنوعی">اطلاعات بیشتر <span>←</span></a></article>
+          <article class="course-card course-blue"><div class="course-number">01</div><div class="course-icon">✎</div><h3>کلاس‌های تقویتی</h3><p>برای مرور درس‌ها، تقویت پایه‌های درسی و یادگیری بهتر مفاهیم مدرسه.</p><div class="offering-list" data-category-id="1"><span class="offering-empty">هنوز کلاسی برای نمایش ثبت نشده است.</span></div></article>
+          <article class="course-card course-violet"><div class="course-number">02</div><div class="course-icon">⌘</div><h3>آموزش کامپیوتر</h3><p>آشنایی با مهارت‌های کاربردی کامپیوتر و دنیای فناوری.</p><div class="offering-list" data-category-id="2"><span class="offering-empty">هنوز کلاسی برای نمایش ثبت نشده است.</span></div></article>
+          <article class="course-card course-cyan"><div class="course-number">03</div><div class="course-icon">文</div><h3>آموزش ابتدایی زبان</h3><p>شروع یادگیری زبان از پایه و آشنایی با واژه‌ها و عبارت‌های پرکاربرد.</p><div class="offering-list" data-category-id="3"><span class="offering-empty">هنوز کلاسی برای نمایش ثبت نشده است.</span></div></article>
+          <article class="course-card course-orange"><div class="course-number">04</div><div class="course-icon">✧</div><h3>هوش مصنوعی</h3><p>آشنایی مقدماتی با هوش مصنوعی و کاربردهای آن در زندگی و یادگیری.</p><div class="offering-list" data-category-id="4"><span class="offering-empty">هنوز کلاسی برای نمایش ثبت نشده است.</span></div></article>
         </div>
-        <p class="course-disclaimer">جزئیات زمان‌بندی، هزینه و شرایط ثبت‌نام پس از اعلام رسمی آکادمی منتشر می‌شود.</p>
+        <p class="course-disclaimer">اطلاعات کلاس‌ها و هزینه‌ها توسط مدیر آکادمی به‌روزرسانی می‌شود.</p>
       </div>
     </section>
 
@@ -141,7 +141,7 @@
             <label for="guardianName">نام والد یا سرپرست</label><input id="guardianName" name="guardian_name" type="text" maxlength="100" placeholder="نام والد یا سرپرست" autocomplete="name" required>
             <label for="guardianPhone">شماره تماس والد یا سرپرست</label><input id="guardianPhone" name="guardian_phone" type="tel" inputmode="tel" maxlength="20" placeholder="شماره تماس برای پیگیری" autocomplete="tel" required>
             <label for="learnerFirstName">نام کوچک دانش‌آموز (اختیاری)</label><input id="learnerFirstName" name="learner_first_name" type="text" maxlength="60" placeholder="فقط نام کوچک">
-            <label for="visitorCourse">دوره مورد علاقه</label><select id="visitorCourse" name="course_id" required><option value="">انتخاب دوره</option><option value="1">کلاس‌های تقویتی</option><option value="2">آموزش کامپیوتر</option><option value="3">آموزش ابتدایی زبان</option><option value="4">هوش مصنوعی</option></select>
+            <label for="visitorCourse">دوره مورد علاقه</label><select id="visitorCourse" name="offering_id" required><option value="">ابتدا یک کلاس فعال از بخش دوره‌ها انتخاب کنید</option></select>
             <label for="visitorMessage">توضیح کوتاه (اختیاری)</label><textarea id="visitorMessage" name="note" rows="3" maxlength="500" placeholder="سؤال یا توضیح کوتاه شما"></textarea>
             <label class="consent-label"><input id="guardianConsent" name="guardian_consent" type="checkbox" required> من والد یا سرپرست هستم و با ثبت این درخواست برای پیگیری آکادمی موافقم.</label>
             <div class="honeypot" aria-hidden="true"><label for="website">این قسمت را خالی بگذارید</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
