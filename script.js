@@ -95,50 +95,26 @@ if (announcementList && API_BASE_URL) {
 if (contactForm && formNotice) {
   contactForm.addEventListener("submit", async (event) => {
     event.preventDefault();
-
     if (!contactForm.reportValidity()) return;
-
-    const consent = document.getElementById("guardianConsent");
-    if (!consent || !consent.checked) return;
-
-    if (!FORM_ENDPOINT) {
-      formNotice.textContent = "ارسال هنوز فعال نشده است. مدیر آکادمی باید نشانی اختصاصی فرم را پس از تنظیم عدم نگهداری اطلاعات وارد کند.";
-      return;
-    }
-
     const submitButton = contactForm.querySelector('button[type="submit"]');
-    const originalButtonText = submitButton ? submitButton.textContent : "";
-    if (submitButton) {
-      submitButton.disabled = true;
-      submitButton.textContent = "در حال ارسال...";
-    }
-    formNotice.textContent = "درخواست در حال ارسال است؛ لطفاً صفحه را نبندید.";
-
+    const original = submitButton ? submitButton.textContent : "";
+    if (submitButton) { submitButton.disabled = true; submitButton.textContent = "در حال ارسال…"; }
+    formNotice.textContent = "درخواست در حال ثبت است…";
     try {
-      const payload = new FormData(contactForm);
-      payload.set("_subject", "درخواست جدید از وب‌سایت آکادمی نوین");
-      payload.set("_url", window.location.href);
-
-      const response = await fetch(FORM_ENDPOINT, {
-        method: "POST",
-        headers: { "Accept": "application/json" },
-        body: payload
+      const payload = Object.fromEntries(new FormData(contactForm));
+      payload.guardian_consent = Boolean(contactForm.querySelector('[name="guardian_consent"]')?.checked);
+      const response = await fetch(`${API_BASE_URL}/api/contact-inquiry`, {
+        method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify(payload)
       });
-
       const result = await response.json().catch(() => ({}));
-      if (!response.ok || result.ok === false) {
-        throw new Error(result.error || "ارسال انجام نشد");
-      }
-
+      if (!response.ok) throw new Error(result.error || "ثبت درخواست انجام نشد.");
       contactForm.reset();
-      formNotice.textContent = "درخواست شما ارسال شد. مدیر آکادمی از طریق ایمیل آن را دریافت می‌کند. لطفاً برای پیگیری منتظر تماس بمانید.";
+      formNotice.textContent = result.message || "درخواست شما ثبت شد.";
     } catch (error) {
-      formNotice.textContent = "ارسال انجام نشد. لطفاً کمی بعد دوباره تلاش کنید یا از راه ارتباطی رسمی آکادمی پیگیری کنید.";
+      formNotice.textContent = error.message || "ارتباط با سامانه برقرار نشد. کمی بعد دوباره تلاش کنید.";
     } finally {
-      if (submitButton) {
-        submitButton.disabled = false;
-        submitButton.textContent = originalButtonText;
-      }
+      if (submitButton) { submitButton.disabled = false; submitButton.textContent = original; }
     }
   });
 }
@@ -228,3 +204,124 @@ if (galleryGrid && API_BASE_URL) {
       /* Keep local fallback gallery images if the API is unavailable. */
     });
 }
+
+
+/* Public academy directory: teachers, available classes and approved reviews. */
+function addText(parent, tag, value, className) {
+  const el = document.createElement(tag);
+  if (className) el.className = className;
+  el.textContent = value || "";
+  parent.append(el);
+  return el;
+}
+function showEmpty(host, text) {
+  host.replaceChildren();
+  addText(host, "p", text, "dynamic-empty");
+}
+async function loadTeachers() {
+  const host = document.getElementById("teacherGrid");
+  if (!host || !API_BASE_URL) return;
+  try {
+    const r = await fetch(`${API_BASE_URL}/api/instructors`, { cache: "no-store" });
+    if (!r.ok) throw new Error();
+    const data = await r.json();
+    const rows = data.results || [];
+    if (!rows.length) return showEmpty(host, "معرفی مدرس‌ها پس از ثبت مشخصات و سوابق واقعی در پنل مدیریت نمایش داده می‌شود.");
+    host.replaceChildren();
+    rows.forEach((teacher) => {
+      const card = document.createElement("article");
+      card.className = "teacher-card";
+      addText(card, "span", teacher.specialty || "مدرس آکادمی", "teacher-specialty");
+      addText(card, "h3", teacher.full_name, "teacher-name");
+      addText(card, "p", teacher.bio || "اطلاعات تکمیلی این مدرس به‌زودی اعلام می‌شود.", "teacher-bio");
+      host.append(card);
+    });
+  } catch (_) { showEmpty(host, "دریافت اطلاعات مدرس‌ها موقتاً ممکن نیست."); }
+}
+async function loadActiveClasses() {
+  const host = document.getElementById("activeClassGrid");
+  if (!host || !API_BASE_URL) return;
+  try {
+    const r = await fetch(`${API_BASE_URL}/api/offerings`, { cache: "no-store" });
+    if (!r.ok) throw new Error();
+    const data = await r.json();
+    const rows = data.results || [];
+    if (!rows.length) return showEmpty(host, "هنوز کلاس فعالی برای ثبت‌نام منتشر نشده است. برای اطلاع از برنامه‌های بعدی درخواست راهنمایی بفرستید.");
+    host.replaceChildren();
+    rows.forEach((item) => {
+      const card = document.createElement("article");
+      card.className = "active-class-card";
+      addText(card, "span", item.category_title || "دوره آموزشی", "active-class-category");
+      addText(card, "h3", item.title, "active-class-title");
+      if (item.description) addText(card, "p", item.description, "active-class-description");
+      const details = document.createElement("dl");
+      const entries = [
+        ["مدرس", item.instructor || "اعلام نشده"],
+        ["زمان", item.schedule || "اعلام نشده"],
+        ["مدت", item.duration || "اعلام نشده"],
+        ["شهریه", item.price ? item.price + " تومان" : "اعلام نشده"],
+        ["ظرفیت باقی‌مانده", item.seats_remaining == null ? "ظرفیت اعلام نشده" : Number(item.seats_remaining).toLocaleString("fa-IR") + " نفر"]
+      ];
+      entries.forEach(([k,v]) => {
+        const wrap = document.createElement("div");
+        addText(wrap, "dt", k);
+        addText(wrap, "dd", v);
+        details.append(wrap);
+      });
+      card.append(details);
+      const link = document.createElement("a");
+      link.className = "course-card-link";
+      link.href = "#contact";
+      link.textContent = "درخواست اطلاعات و ثبت‌نام ←";
+      card.append(link);
+      host.append(card);
+    });
+  } catch (_) { showEmpty(host, "دریافت برنامه کلاس‌ها موقتاً ممکن نیست."); }
+}
+async function loadApprovedReviews() {
+  const host = document.getElementById("reviewGrid");
+  if (!host || !API_BASE_URL) return;
+  try {
+    const r = await fetch(`${API_BASE_URL}/api/reviews`, { cache: "no-store" });
+    if (!r.ok) throw new Error();
+    const data = await r.json();
+    const rows = data.results || [];
+    if (!rows.length) return showEmpty(host, "هنوز نظری برای نمایش تأیید نشده است. نظرهای واقعی پس از بررسی مدیر در اینجا قرار می‌گیرند.");
+    host.replaceChildren();
+    rows.forEach((review) => {
+      const card = document.createElement("article");
+      card.className = "review-card";
+      addText(card, "div", "★".repeat(Math.max(1, Math.min(5, Number(review.rating) || 5)), "review-stars");
+      addText(card, "blockquote", review.body, "review-body");
+      addText(card, "strong", review.display_name, "review-author");
+      addText(card, "small", [review.relation, review.course].filter(Boolean).join(" · "), "review-meta");
+      host.append(card);
+    });
+  } catch (_) { showEmpty(host, "دریافت نظرها موقتاً ممکن نیست."); }
+}
+const reviewForm = document.getElementById("reviewForm");
+if (reviewForm) {
+  reviewForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const notice = document.getElementById("reviewNotice");
+    if (!reviewForm.reportValidity()) return;
+    const button = reviewForm.querySelector('button[type="submit"]');
+    button.disabled = true;
+    notice.textContent = "در حال ارسال نظر…";
+    try {
+      const payload = Object.fromEntries(new FormData(reviewForm));
+      const r = await fetch(`${API_BASE_URL}/api/reviews`, {
+        method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const result = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(result.error || "ارسال نظر انجام نشد.");
+      reviewForm.reset();
+      notice.textContent = result.message || "نظر شما برای بررسی ثبت شد.";
+    } catch (error) { notice.textContent = error.message || "ارسال نظر انجام نشد."; }
+    finally { button.disabled = false; }
+  });
+}
+loadTeachers();
+loadActiveClasses();
+loadApprovedReviews();
