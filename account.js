@@ -80,10 +80,34 @@
     }
     loadOfferings();
   }
+  async function loadNotifications() {
+    const box = document.getElementById("guardianNotifications");
+    if (!box) return;
+    try {
+      const data = await api("/api/account/notifications/");
+      box.replaceChildren();
+      const rows = data.results || [];
+      if (!rows.length) { box.textContent = "پیامی از آموزشگاه ندارید."; return; }
+      rows.forEach(item => {
+        const article = document.createElement("article");
+        article.className = "account-request";
+        const title = document.createElement("strong");
+        title.textContent = item.title;
+        const body = document.createElement("p");
+        body.textContent = item.body;
+        const date = document.createElement("time");
+        date.textContent = new Date(item.created_at).toLocaleString("fa-IR");
+        article.append(title, body, date);
+        box.append(article);
+      });
+    } catch (_) { box.textContent = "دریافت پیام‌ها ممکن نشد."; }
+  }
+
   async function loadAccount() {
     try {
       const data = await api("/api/account/me/");
       renderAccount(data);
+      await loadNotifications();
     } catch (error) {
       authView.hidden = false;
       accountView.hidden = true;
