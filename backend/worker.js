@@ -235,8 +235,19 @@ export default {
   async fetch(request, env) {
     try {
       return await handle(request, env);
-    } catch (_) {
+    } catch (error) {
       const origin = request.headers.get("Origin") || "";
+      const url = new URL(request.url);
+      const message = String(error && error.message ? error.message : error).slice(0, 500);
+      console.error("Novin Academy API error", { path: url.pathname, method: request.method, message: message });
+      if (env.DB) {
+        try {
+          await env.DB.prepare("INSERT INTO worker_errors(error_message,request_path,request_method,created_at) VALUES(?,?,?,?)")
+            .bind(message, url.pathname.slice(0, 200), request.method, new Date().toISOString()).run();
+        } catch (loggingError) {
+          console.error("Could not persist Worker diagnostic", loggingError);
+        }
+      }
       return fail("خطای موقت سرور رخ داد. کمی بعد دوباره تلاش کنید.", 500, origin);
     }
   }
