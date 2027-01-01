@@ -347,7 +347,7 @@ async function handle(request, env) {
     const role = admin.role || "manager";
     const roleRules = {
       superadmin: ["*"],
-      manager: ["students","courses","classes","instructors","attendance","payments","announcements","gallery","messages","reports","audit"],
+      manager: ["students","courses","classes","instructors","attendance","payments","announcements","gallery","messages","reports","audit","reviews"],
       academic: ["students","courses","classes","instructors","attendance","reports"],
       finance: ["payments","reports","students"],
       content: ["announcements","gallery","messages","reviews"]
