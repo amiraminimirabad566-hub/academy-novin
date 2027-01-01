@@ -97,3 +97,23 @@
 .free-lessons-note{font-size:10px;color:#929db1;margin:18px 2px 0}
 @media(max-width:680px){.free-lesson-grid{grid-template-columns:1fr;gap:13px}.free-lesson-card{padding:18px}.free-lesson-card h3{font-size:14px}}
 @media(prefers-reduced-motion:reduce){.free-lesson-details summary span{transition:none!important}}
+
+
+/* Stage 6 — academy news and announcements */
+.announcement-list{grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;gap:18px}
+.announcement-card{display:flex;flex-direction:column;min-width:0;padding:23px;border:1px solid #e6ecf7;border-radius:18px;box-shadow:0 9px 25px rgba(25,55,110,.045)}
+.announcement-card h3{font-size:15px;line-height:1.9;margin:14px 0 8px}
+.announcement-card>p{font-size:11px;line-height:2.15;color:#758199;margin:0 0 15px}
+.announcement-meta{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.announcement-category{display:inline-flex;padding:6px 10px;border-radius:999px;background:#edf3ff;color:#155eef;font-size:9px;font-weight:800}
+.announcement-label{font-size:9px;color:#929db1}
+.announcement-details{margin-top:auto;border-top:1px solid #edf0f7;padding-top:13px}
+.announcement-details summary{display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer;list-style:none;color:#155eef;font-size:10px;font-weight:800}
+.announcement-details summary::-webkit-details-marker{display:none}
+.announcement-details summary span{font-size:16px;transition:transform .2s}
+.announcement-details[open] summary span{transform:rotate(-90deg)}
+.announcement-details>div{padding-top:11px;color:#748199;font-size:10px;line-height:2.15}
+.announcements-note{margin:18px 2px 0;color:#8b96aa;font-size:10px;line-height:2}
+@media(max-width:900px){.announcement-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:680px){.announcement-list{grid-template-columns:1fr;gap:13px}.announcement-card{padding:19px}.announcement-card h3{font-size:14px}}
+@media(prefers-reduced-motion:reduce){.announcement-details summary span{transition:none!important}}
