@@ -8,7 +8,7 @@ from django.core.cache import cache
 from django.conf import settings
 from django.contrib.admin.views.decorators import staff_member_required
 from django.shortcuts import render
-from .models import Announcement, Course, CourseOffering, Enrollment
+from .models import Announcement, Course, CourseOffering, Enrollment, GalleryImage
 
 
 def _origin_allowed(request):
@@ -129,3 +129,15 @@ def create_enrollment(request):
         guardian_consent=True,
     )
     return JsonResponse({"ok": True, "message": "درخواست شما ثبت شد. مسئول آکادمی برای پیگیری تماس می‌گیرد."}, status=201)
+
+
+@require_GET
+def gallery_images(request):
+    rows = GalleryImage.objects.filter(is_published=True)
+    data = [{
+        "id": item.id,
+        "title": item.title,
+        "caption": item.caption,
+        "image_url": request.build_absolute_uri(item.image.url),
+    } for item in rows if item.image]
+    return JsonResponse({"results": data})
