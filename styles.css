@@ -53,3 +53,14 @@
 @media(max-width:680px){.course-grid{gap:13px}.course-card-media{height:135px}.course-card-body{padding:14px 13px 16px}.course-card h3{font-size:13px}.course-card p{font-size:9px;min-height:72px}.course-media-tag{top:10px;right:10px;width:64px;height:46px}.course-number{top:10px;left:10px}}
 @media(max-width:370px){.course-grid{grid-template-columns:1fr}.course-card-media{height:175px}.course-card p{min-height:0}}
 @media(prefers-reduced-motion:reduce){.course-card-media img,.course-card-link span{transition:none!important}}
+
+/* Stage 4 — interactive course categories */
+.course-filters{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:0 0 13px}
+.course-filter{appearance:none;border:1px solid #e2e9f6;background:#fff;color:#68758e;border-radius:999px;padding:9px 16px;font-size:11px;font-weight:700;cursor:pointer;transition:background .2s,border-color .2s,color .2s,transform .2s}
+.course-filter:hover{border-color:#a9c2fa;color:#155eef;transform:translateY(-1px)}
+.course-filter.is-active{background:#155eef;border-color:#155eef;color:#fff;box-shadow:0 7px 18px #155eef25}
+.course-filter span{display:inline-grid;place-items:center;min-width:19px;height:19px;padding:0 5px;margin-right:5px;border-radius:20px;background:#ffffff2b;font-size:10px}
+.course-filter-status{font-size:10px;color:#8994a9;margin:0 0 18px}
+.course-card[hidden]{display:none!important}
+.course-filter:focus-visible{outline:3px solid #8eafff;outline-offset:3px}
+@media(max-width:680px){.course-filters{gap:7px}.course-filter{padding:8px 12px;font-size:10px}.course-filter-status{margin-bottom:13px}}
