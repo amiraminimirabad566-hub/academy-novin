@@ -459,15 +459,64 @@ async function handle(request, env) {
       await env.DB.prepare("INSERT INTO admin_audit(admin_id,action,target_type,target_id,details,created_at) VALUES(?,?,?,?,?,?)").bind(admin.id,"admin_update","admin",id,newRole+" active="+active,new Date().toISOString()).run();
       return response({ok:true,message:"دسترسی مدیر به‌روزرسانی شد."},200,origin);
     }
+    if (request.method === "POST" && path === "/api/admin/restore") {
+      if (role!=="superadmin") return fail("فقط مدیر ارشد اجازه بازیابی نسخه پشتیبان دارد.",403,origin);
+      let backup; try { backup=await readBody(request,6000000); } catch (_) { return fail("فایل پشتیبان نامعتبر یا بیش از حد بزرگ است.",400,origin); }
+      if (backup.format!=="novin-academy-backup" || backup.version!==1 || !backup.tables || typeof backup.tables!=="object") return fail("ساختار فایل پشتیبان با نوین آکادمی سازگار نیست.",400,origin);
+      const defs={
+        guardians:["id","full_name","phone","email","password_salt","password_hash","guardian_consent_at","created_at"],
+        courses:["id","title","description","is_active","created_at","updated_at"],
+        offerings:["id","course_id","title","description","duration","price","schedule","instructor","capacity","is_active","created_at","updated_at"],
+        students:["id","guardian_id","full_name","phone","email","notes","is_active","created_at","updated_at"],
+        enrollments:["id","guardian_id","course_id","offering_id","learner_first_name","note","status","guardian_consent_at","created_at"],
+        instructors:["id","full_name","phone","email","specialty","bio","is_active","created_at","updated_at"],
+        attendance:["id","offering_id","student_id","attendance_date","status","note","created_by","created_at"],
+        payments:["id","enrollment_id","guardian_id","amount","method","reference","paid_at","note","created_by","created_at"],
+        announcements:["id","title","body","is_published","created_at","updated_at"],
+        gallery_items:["id","title","description","image_url","sort_order","is_published","created_at","updated_at"],
+        guardian_notifications:["id","guardian_id","title","body","is_read","created_at","created_by"]
+      };
+      const order=["attendance","payments","guardian_notifications","enrollments","students","offerings","courses","announcements","gallery_items","instructors","guardians"];
+      const insertOrder=["guardians","courses","offerings","students","enrollments","instructors","attendance","payments","announcements","gallery_items","guardian_notifications"];
+      for (const name of insertOrder) if (!Array.isArray(backup.tables[name]) || backup.tables[name].length>10000) return fail("نسخه پشتیبان ناقص یا بیش از ظرفیت مجاز است.",400,origin);
+      const stmts=order.map(name=>env.DB.prepare("DELETE FROM "+name));
+      await env.DB.batch(stmts);
+      for (const name of insertOrder) {
+        const cols=defs[name];
+        const rows=backup.tables[name];
+        for (let i=0;i<rows.length;i+=75) {
+          const batch=rows.slice(i,i+75).map(row=>{
+            if (!row || typeof row!=="object") throw new Error("ردیف پشتیبان نامعتبر است.");
+            const vals=cols.map(k=>row[k]===undefined?null:row[k]);
+            return env.DB.prepare("INSERT INTO "+name+"("+cols.join(",")+") VALUES("+cols.map(()=>"?").join(",")+")").bind(...vals);
+          });
+          if (batch.length) await env.DB.batch(batch);
+        }
+      }
+      await env.DB.prepare("INSERT INTO admin_audit(admin_id,action,target_type,details,created_at) VALUES(?,?,?,?,?)").bind(admin.id,"backup_restore","database","JSON backup restored",new Date().toISOString()).run();
+      return response({ok:true,message:"بازیابی نسخه پشتیبان انجام شد. برای ادامه، دوباره وارد حساب شوید."},200,origin);
+    }
     if (request.method === "GET" && path === "/api/admin/backup") {
       if (role!=="superadmin") return fail("فقط مدیر ارشد اجازه تهیه نسخه پشتیبان دارد.",403,origin);
-      const names=["guardians","sessions","courses","offerings","enrollments","admin_users","admin_audit","announcements","gallery_items","instructors","students","attendance","payments","guardian_notifications"];
+      const names=["guardians","courses","offerings","enrollments","admin_audit","announcements","gallery_items","instructors","students","attendance","payments","guardian_notifications"];
       const backup={format:"novin-academy-backup",version:1,created_at:new Date().toISOString(),tables:{}};
       for (const name of names) { const result=await env.DB.prepare("SELECT * FROM "+name).all(); backup.tables[name]=result.results||[]; }
       await env.DB.prepare("INSERT INTO admin_audit(admin_id,action,target_type,details,created_at) VALUES(?,?,?,?,?)").bind(admin.id,"backup_export","database","JSON backup",new Date().toISOString()).run();
       return response(backup,200,origin);
     }
 
+    if (request.method === "GET" && path === "/api/admin/student-history") {
+      if (!canManage("students")) return fail("دسترسی مشاهده پرونده ندارید.",403,origin);
+      const studentId=Number(url.searchParams.get("student_id")||0);
+      const student=await env.DB.prepare("SELECT * FROM students WHERE id=?").bind(studentId).first();
+      if (!student) return fail("هنرجو پیدا نشد.",404,origin);
+      const [enrollments,attendance,payments]=await Promise.all([
+        env.DB.prepare("SELECT e.id,e.status,e.created_at,c.title AS course,COALESCE(o.title,'') AS offering FROM enrollments e JOIN courses c ON c.id=e.course_id LEFT JOIN offerings o ON o.id=e.offering_id WHERE e.guardian_id=? AND e.learner_first_name=? ORDER BY e.created_at DESC").bind(student.guardian_id,student.full_name).all(),
+        env.DB.prepare("SELECT a.attendance_date,a.status,a.note,o.title AS class_title FROM attendance a JOIN offerings o ON o.id=a.offering_id WHERE a.student_id=? ORDER BY a.attendance_date DESC LIMIT 200").bind(studentId).all(),
+        env.DB.prepare("SELECT amount,method,paid_at,reference,note FROM payments WHERE guardian_id=? ORDER BY paid_at DESC LIMIT 200").bind(student.guardian_id).all()
+      ]);
+      return response({ok:true,student,enrollments:enrollments.results||[],attendance:attendance.results||[],payments:payments.results||[]},200,origin);
+    }
     if (request.method === "GET" && path === "/api/admin/me")
       return response({ok:true,admin:{id:admin.id,full_name:admin.full_name,email:admin.email,role:admin.role}},200,origin);
     if (request.method === "POST" && path === "/api/admin/logout") {
