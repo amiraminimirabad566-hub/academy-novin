@@ -519,7 +519,11 @@ async function handle(request, env) {
       if (role!=="superadmin") return fail("فقط مدیر ارشد اجازه بازیابی نسخه پشتیبان دارد.",403,origin);
       let backup; try { backup=await readBody(request,6000000); } catch (_) { return fail("فایل پشتیبان نامعتبر یا بیش از حد بزرگ است.",400,origin); }
       if (backup.format!=="novin-academy-backup" || backup.version!==1 || !backup.tables || typeof backup.tables!=="object") return fail("ساختار فایل پشتیبان با نوین آکادمی سازگار نیست.",400,origin);
+      backup.tables.reviews = Array.isArray(backup.tables.reviews) ? backup.tables.reviews : [];
+      backup.tables.contact_inquiries = Array.isArray(backup.tables.contact_inquiries) ? backup.tables.contact_inquiries : [];
       const defs={
+        reviews:["id","display_name","relation","course","body","rating","is_published","created_at","updated_at"],
+        contact_inquiries:["id","contact_name","phone","course","message","status","created_at","updated_at"],
         guardians:["id","full_name","phone","email","password_salt","password_hash","guardian_consent_at","created_at"],
         courses:["id","title","description","is_active","created_at","updated_at"],
         offerings:["id","course_id","title","description","duration","price","schedule","instructor","capacity","is_active","created_at","updated_at"],
@@ -532,8 +536,8 @@ async function handle(request, env) {
         gallery_items:["id","title","description","image_url","sort_order","is_published","created_at","updated_at"],
         guardian_notifications:["id","guardian_id","title","body","is_read","created_at","created_by"]
       };
-      const order=["attendance","payments","guardian_notifications","enrollments","students","offerings","courses","announcements","gallery_items","instructors","guardians"];
-      const insertOrder=["guardians","courses","offerings","students","enrollments","instructors","attendance","payments","announcements","gallery_items","guardian_notifications"];
+      const order=["attendance","payments","guardian_notifications","enrollments","students","offerings","courses","announcements","gallery_items","instructors","reviews","contact_inquiries","guardians"];
+      const insertOrder=["guardians","courses","offerings","students","enrollments","instructors","attendance","payments","announcements","gallery_items","guardian_notifications","reviews","contact_inquiries"];
       for (const name of insertOrder) if (!Array.isArray(backup.tables[name]) || backup.tables[name].length>10000) return fail("نسخه پشتیبان ناقص یا بیش از ظرفیت مجاز است.",400,origin);
       const stmts=order.map(name=>env.DB.prepare("DELETE FROM "+name));
       await env.DB.batch(stmts);
