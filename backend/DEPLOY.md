@@ -19,6 +19,9 @@
 - `CORS_ALLOWED_ORIGINS`: `https://amiraminimirabad566-hub.github.io`
 - `CSRF_TRUSTED_ORIGINS`: `https://amiraminimirabad566-hub.github.io`
 
+## ذخیره دائمی تصاویر
+برای تصاویر دوره‌ها، Cloudflare R2 را به‌عنوان فضای ذخیره‌سازی فایل تنظیم کنید و پنج متغیر `R2_ACCOUNT_ID`، `R2_BUCKET_NAME`، `R2_ACCESS_KEY_ID`، `R2_SECRET_ACCESS_KEY` و `R2_PUBLIC_DOMAIN` را در Environment سرویس قرار دهید. مقدار دامنه عمومی فقط hostname باشد؛ بدون پروتکل. کلیدها را در مخزن قرار ندهید. بدون R2، فایل‌ها روی دیسک محلی سرویس می‌روند و ممکن است با deploy مجدد پاک شوند.
+
 برای `DATABASE_URL` باید PostgreSQL پایدار و دارای نسخه پشتیبان انتخاب شود. دیتابیس آزمایشی منقضی‌شونده یا SQLite روی دیسک موقت برای اطلاعات واقعی دانش‌آموزان مناسب نیست.
 
 ## ساخت مدیران
