@@ -1,6 +1,6 @@
 const ALLOWED_ORIGIN = "https://amiraminimirabad566-hub.github.io";
 const SESSION_DAYS = 7;
-const PASSWORD_ITERATIONS = 210000;
+const PASSWORD_ITERATIONS = 100000;
 
 function response(data, status, origin) {
   const headers = {
