@@ -20,3 +20,9 @@
 /* Keep the hero tagline separate from the slide counter. */
 .slider-caption{position:absolute;top:30px;left:max(24px,calc((100% - 1160px)/2));right:auto;margin:0;z-index:5;text-shadow:0 1px 8px #07122b99}
 @media(max-width:600px){.slider-caption{top:20px;left:18px;font-size:10px}}
+
+/* Put the changing image description in the open space beside the hero copy. */
+.slide-image{color:transparent;font-size:0}
+.slide-image-caption{position:absolute;z-index:2;left:max(28px,calc((100% - 1160px)/2));top:50%;transform:translateY(-50%);width:min(250px,22vw);color:#d7e2f5a8;font-size:13px;font-weight:600;line-height:2.1;text-align:left;pointer-events:none}
+@media(max-width:900px){.slide-image-caption{left:24px;width:190px;font-size:11px}}
+@media(max-width:600px){.slide-image-caption{left:18px;top:auto;bottom:112px;transform:none;width:135px;font-size:9px;line-height:1.9}}
