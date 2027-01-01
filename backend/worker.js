@@ -326,7 +326,7 @@ async function handle(request, env) {
     if (request.method === "GET" && path === "/api/admin/data") {
       const entity = url.searchParams.get("entity") || "";
       if (entity === "admins" && role !== "superadmin") return fail("فقط مدیر ارشد به مدیریت حساب‌ها دسترسی دارد.",403,origin);
-      const area = entity === "admins" ? "admins" : entity === "audit" ? "audit" : entity === "messages" ? "messages" : entity === "guardians" ? "students" : entity;
+      const area = entity === "admins" ? "admins" : entity === "audit" ? "audit" : entity === "messages" ? "messages" : (entity === "guardians" || entity === "enrollments") ? "students" : entity;
       if (entity === "guardians" ? !(canManage("students") || canManage("payments") || canManage("messages")) : (!canManage(area) && !(entity === "audit" && role === "superadmin"))) return fail("سطح دسترسی شما برای این بخش کافی نیست.",403,origin);
       let rows;
       if (entity === "students") rows = await env.DB.prepare("SELECT s.*,g.full_name AS guardian_name,g.phone AS guardian_phone FROM students s LEFT JOIN guardians g ON g.id=s.guardian_id ORDER BY s.created_at DESC LIMIT 500").all();
