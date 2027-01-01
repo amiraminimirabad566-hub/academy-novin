@@ -14,6 +14,7 @@
       const selected = i === active;
       slide.classList.toggle("is-active", selected);
       slide.setAttribute("aria-hidden", String(!selected));
+      slide.inert = !selected;
     });
     dots.forEach((dot, i) => {
       const selected = i === active;
