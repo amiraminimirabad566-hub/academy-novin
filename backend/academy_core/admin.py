@@ -1,16 +1,67 @@
+from django import forms
 from django.contrib import admin
+from django.utils.html import format_html
 from .models import Announcement, Course, CourseOffering, Enrollment
 
 admin.site.site_header = "پنل مدیریت آکادمی نوین"
 admin.site.site_title = "مدیریت آکادمی نوین"
 admin.site.index_title = "مدیریت دوره‌ها، درخواست‌ها و اطلاعیه‌ها"
 
+
+class CourseAdminForm(forms.ModelForm):
+    class Meta:
+        model = Course
+        fields = "__all__"
+
+    def clean_image(self):
+        image = self.cleaned_data.get("image")
+        if image and image.size > 5 * 1024 * 1024:
+            raise forms.ValidationError("حجم تصویر نباید بیشتر از ۵ مگابایت باشد.")
+        return image
+
+
 @admin.register(Course)
 class CourseAdmin(admin.ModelAdmin):
-    list_display = ("title", "is_active", "sort_order")
+    form = CourseAdminForm
+    list_display = ("title", "image_status", "is_active", "sort_order")
     list_editable = ("is_active", "sort_order")
     search_fields = ("title", "description")
     ordering = ("sort_order",)
+    readonly_fields = ("image_preview",)
+    fieldsets = (
+        ("اطلاعات دوره", {"fields": ("title", "description", "image", "image_preview")}),
+        ("نمایش در سایت", {"fields": ("is_active", "sort_order")}),
+    )
+
+    @admin.display(description="تصویر")
+    def image_status(self, obj):
+        return "دارای تصویر" if obj.image else "تصویر پیش‌فرض سایت"
+
+    @admin.display(description="پیش‌نمایش تصویر")
+    def image_preview(self, obj):
+        if not obj or not obj.image:
+            return "هنوز تصویری بارگذاری نشده است."
+        return format_html(
+            '<img src="{}" alt="پیش‌نمایش" style="max-width:240px;max-height:150px;object-fit:contain;border:1px solid #ddd;border-radius:8px;padding:4px">',
+            obj.image.url,
+        )
+
+    def save_model(self, request, obj, form, change):
+        old_image = None
+        if change:
+            old = Course.objects.filter(pk=obj.pk).only("image").first()
+            if old and old.image and (not obj.image or old.image.name != obj.image.name):
+                old_image = old.image
+        super().save_model(request, obj, form, change)
+        if old_image:
+            old_image.delete(save=False)
+
+    def delete_model(self, request, obj):
+        old_image = obj.image
+        super().delete_model(request, obj)
+        if old_image:
+            old_image.delete(save=False)
+
 
 @admin.register(CourseOffering)
 class CourseOfferingAdmin(admin.ModelAdmin):
@@ -25,6 +76,7 @@ class CourseOfferingAdmin(admin.ModelAdmin):
         ("نمایش در سایت", {"fields": ("is_active", "sort_order")}),
     )
 
+
 @admin.register(Enrollment)
 class EnrollmentAdmin(admin.ModelAdmin):
     list_display = ("guardian_name", "guardian_phone", "course", "offering", "status", "created_at")
@@ -36,6 +88,7 @@ class EnrollmentAdmin(admin.ModelAdmin):
         ("اطلاعات درخواست", {"fields": ("guardian_name", "guardian_phone", "learner_first_name", "course", "offering", "note", "guardian_consent", "created_at")}),
         ("پیگیری مدیر", {"fields": ("status", "admin_note")}),
     )
+
 
 @admin.register(Announcement)
 class AnnouncementAdmin(admin.ModelAdmin):
