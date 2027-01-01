@@ -199,3 +199,36 @@
 .gallery-expand[open]{grid-column:1/-1}
 .gallery-expand .gallery-item{min-height:190px}
 @media(max-width:680px){.academy-gallery{padding-block:42px}.gallery-compact-card{grid-template-columns:1fr;gap:15px;padding:14px}.gallery-cover{height:165px}.gallery-compact-copy h2{font-size:21px}.gallery-expand[open]{grid-column:auto}.gallery-expand .gallery-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:145px}}
+
+
+/* Stage 8 — guardian account */
+.account-page{background:#f5f8ff;min-height:calc(100vh - 150px);padding:54px 0 72px}
+.account-shell{width:min(100% - 32px,760px);margin:auto}
+.account-heading{text-align:center;margin-bottom:25px}
+.account-heading h1{font-size:30px;color:#15264a;margin:10px 0}
+.account-heading p{font-size:13px;color:#6d7890;line-height:2}
+.account-panel{background:#fff;border:1px solid #e3eaf7;border-radius:22px;padding:26px;box-shadow:0 14px 42px rgba(23,52,105,.06)}
+.account-tabs{display:flex;gap:8px;margin-bottom:20px}
+.account-tabs button{flex:1;min-height:46px;border:1px solid #dfe7f5;border-radius:11px;background:#f7f9fd;color:#4d5d79;font:inherit;font-weight:700;cursor:pointer}
+.account-tabs button[aria-selected=true]{background:#eaf1ff;color:#155eef;border-color:#b9ceff}
+.account-form{display:grid;gap:11px}
+.account-form[hidden],.account-view[hidden]{display:none!important}
+.account-form label,.account-enroll label{font-size:12px;font-weight:700;color:#34415d}
+.account-form input,.account-enroll input,.account-enroll select,.account-enroll textarea{width:100%;min-height:46px;border:1px solid #dce4f1;border-radius:10px;padding:10px 12px;font:inherit;font-size:13px;background:#fff;color:#1b2945}
+.account-form input:focus,.account-enroll input:focus,.account-enroll select:focus,.account-enroll textarea:focus{outline:3px solid #dce8ff;border-color:#5685ee}
+.account-consent{display:flex;align-items:flex-start;gap:10px;font-size:12px;line-height:2;color:#4d5d79}
+.account-consent input{width:18px;min-height:18px;margin-top:5px;flex:0 0 auto}
+.account-message{margin-top:14px;padding:12px;border-radius:10px;background:#f0f5ff;color:#234b91;font-size:12px;line-height:2}
+.account-message:empty{display:none}
+.account-message.error{background:#fff1f0;color:#a52b25}
+.account-notice{font-size:11px;line-height:2;color:#7a879e;margin-top:14px}
+.account-view h2{font-size:21px;color:#15264a;margin:0 0 6px}
+.account-meta{font-size:12px;color:#687793;line-height:2}
+.account-enroll{margin-top:24px;padding-top:20px;border-top:1px solid #e8edf6;display:grid;gap:10px}
+.account-enroll h3{font-size:16px;color:#1a2d52;margin:0}
+.account-history{margin-top:22px}
+.account-history h3{font-size:16px}
+.account-request{padding:13px 0;border-bottom:1px solid #edf0f6;font-size:12px;line-height:2}
+.account-request strong{color:#1b2e54}
+.account-logout{margin-top:18px}
+@media(max-width:600px){.account-page{padding:35px 0 50px}.account-panel{padding:18px}.account-heading h1{font-size:24px}}
