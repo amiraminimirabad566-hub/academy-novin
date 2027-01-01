@@ -114,11 +114,19 @@
   registerForm.addEventListener("submit", async event => {
     event.preventDefault();
     if (!registerForm.reportValidity()) return;
+    const password = registerForm.elements.password.value;
+    const passwordConfirm = registerForm.elements.password_confirm.value;
+    if (password !== passwordConfirm) {
+      showMessage("رمز عبور و تکرار آن یکسان نیستند.", true);
+      registerForm.elements.password_confirm.focus();
+      return;
+    }
     const button = registerForm.querySelector("button[type=submit]");
     button.disabled = true;
     try {
       await refreshCsrf();
       const payload = Object.fromEntries(new FormData(registerForm).entries());
+      delete payload.password_confirm;
       payload.guardian_consent = registerForm.elements.guardian_consent.checked;
       const result = await api("/api/account/register/", { method: "POST", body: JSON.stringify(payload) });
       showMessage(result.message || "حساب ساخته شد.");
