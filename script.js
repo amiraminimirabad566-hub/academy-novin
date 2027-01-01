@@ -291,7 +291,7 @@ async function loadApprovedReviews() {
     rows.forEach((review) => {
       const card = document.createElement("article");
       card.className = "review-card";
-      addText(card, "div", "★".repeat(Math.max(1, Math.min(5, Number(review.rating) || 5)), "review-stars");
+      addText(card, "div", "★".repeat(Math.max(1, Math.min(5, Number(review.rating) || 5))), "review-stars");
       addText(card, "blockquote", review.body, "review-body");
       addText(card, "strong", review.display_name, "review-author");
       addText(card, "small", [review.relation, review.course].filter(Boolean).join(" · "), "review-meta");
