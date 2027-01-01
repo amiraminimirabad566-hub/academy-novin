@@ -28,3 +28,28 @@
 [hidden]{display:none!important}
 .footer-brand .brand-logo{width:44px;height:44px}
 @media(max-width:900px){.header-actions{gap:7px}.admin-link{font-size:11px;padding:7px 8px}}
+
+/* Stage 2 — visual course catalog cards */
+.course-grid{align-items:stretch;gap:20px}
+.course-card{padding:0;min-height:0;border-radius:20px;display:flex;flex-direction:column}
+.course-card-media{height:172px;position:relative;overflow:hidden;background:#e9effb}
+.course-card-media:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(9,24,54,.18),transparent 48%,rgba(9,24,54,.28))}
+.course-card-media img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .55s ease}
+.course-card:hover .course-card-media img{transform:scale(1.06)}
+.course-media-tag{position:absolute;z-index:1;top:14px;right:14px;padding:5px 10px;border-radius:30px;background:rgba(255,255,255,.92);color:#344766;font-size:9px;font-weight:800;backdrop-filter:blur(8px)}
+.course-number{z-index:1;top:14px;left:14px;color:#fff;background:rgba(12,27,57,.42);padding:4px 8px;border-radius:7px}
+.course-card-body{padding:19px 19px 20px;display:flex;flex:1;flex-direction:column}
+.course-card-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.course-card .course-icon{width:39px;height:39px;border-radius:12px;font-size:20px;margin:0}
+.course-category{font-size:10px;color:#8793a8;font-weight:700}
+.course-card h3{font-size:15px;margin:0 0 7px}
+.course-card p{font-size:10px;line-height:2.05;min-height:62px;margin:0;color:#7d899f}
+.course-card .offering-list{margin-top:10px}
+.course-card-link{display:flex!important;align-items:center;justify-content:space-between;margin-top:auto!important;padding-top:14px;border-top:1px solid #edf0f7;color:var(--blue)!important;font-size:10px!important;font-weight:800}
+.course-card-link span{font-size:16px;transition:transform .2s}
+.course-card-link:hover span{transform:translateX(-4px)}
+.course-card-link:focus-visible{outline:3px solid #8eafff;outline-offset:4px;border-radius:6px}
+@media(max-width:900px){.course-card-media{height:155px}.course-card-body{padding:16px}}
+@media(max-width:680px){.course-grid{gap:13px}.course-card-media{height:135px}.course-card-body{padding:14px 13px 16px}.course-card h3{font-size:13px}.course-card p{font-size:9px;min-height:72px}.course-media-tag{top:10px;right:10px;font-size:8px}.course-number{top:10px;left:10px}}
+@media(max-width:370px){.course-grid{grid-template-columns:1fr}.course-card-media{height:175px}.course-card p{min-height:0}}
+@media(prefers-reduced-motion:reduce){.course-card-media img,.course-card-link span{transition:none!important}}
