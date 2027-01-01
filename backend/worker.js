@@ -357,7 +357,7 @@ async function handle(request, env) {
       const clean=fields.map(k=>{
         let v=values[k];
         if (["is_active","is_published"].includes(k)) v=(v===true||v===1||v==="1"||v==="true")?1:0;
-        if (["guardian_id","course_id","capacity","sort_order"].includes(k)) v=(v===""||v===null)?null:Number(v);
+        if (["guardian_id","course_id","capacity","sort_order"].includes(k)) v=(v===""||v===null)?(k==="sort_order"?0:null):Number(v);
         if (typeof v==="string") v=v.trim();
         return v;
       });
