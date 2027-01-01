@@ -252,14 +252,14 @@
         <div class="review-grid" id="reviewGrid"><p class="dynamic-empty">هنوز نظری برای نمایش تأیید نشده است.</p></div>
         <div class="review-form-panel">
           <h3>ثبت تجربه واقعی</h3><p>از نام نمایشی یا نام کوچک استفاده کنید؛ اطلاعات تماس یا جزئیات خصوصی ننویسید. نظر پس از بررسی مدیر منتشر می‌شود.</p>
-          <form id="reviewForm" class="public-form">
-            <label>نام نمایشی<input name="display_name" maxlength="60" required placeholder="مثلاً: سارا"></label>
-            <label>نسبت با آکادمی<select name="relation"><option>هنرجو</option><option>والد یا سرپرست</option></select></label>
-            <label>دوره مرتبط<input name="course" maxlength="80" placeholder="اختیاری"></label>
-            <label>امتیاز<select name="rating"><option value="5">۵ از ۵</option><option value="4">۴ از ۵</option><option value="3">۳ از ۵</option><option value="2">۲ از ۵</option><option value="1">۱ از ۵</option></select></label>
-            <label class="wide">نظر شما<textarea name="body" rows="4" maxlength="1000" minlength="10" required placeholder="تجربه واقعی خود را بنویسید…"></textarea></label>
-            <label class="consent wide"><input type="checkbox" name="guardian_consent" required> تأیید می‌کنم در صورت زیر ۱۸ سال بودن، والد یا سرپرستم با ارسال این نظر موافق است.</label>
-            <div class="wide"><button class="btn btn-primary" type="submit">ارسال برای بررسی</button><p id="reviewNotice" class="form-notice" role="status" aria-live="polite"></p></div>
+          <form id="reviewForm" class="public-form review-form">
+            <label><span>نام نمایشی</span><input name="display_name" maxlength="60" required placeholder="مثلاً: سارا"></label>
+            <label><span>نسبت با آکادمی</span><select name="relation"><option>هنرجو</option><option>والد یا سرپرست</option></select></label>
+            <label><span>دوره مرتبط <small>(اختیاری)</small></span><input name="course" maxlength="80" placeholder="نام دوره"></label>
+            <label><span>امتیاز</span><select name="rating"><option value="5">۵ از ۵</option><option value="4">۴ از ۵</option><option value="3">۳ از ۵</option><option value="2">۲ از ۵</option><option value="1">۱ از ۵</option></select></label>
+            <label class="review-message-field"><span>نظر شما</span><textarea name="body" rows="4" maxlength="1000" minlength="10" required placeholder="تجربه واقعی خود را بنویسید…"></textarea></label>
+            <label class="review-consent"><input type="checkbox" name="guardian_consent" required><span>تأیید می‌کنم در صورت زیر ۱۸ سال بودن، والد یا سرپرستم با ارسال این نظر موافق است.</span></label>
+            <div class="review-submit"><button class="btn btn-primary" type="submit">ارسال برای بررسی</button><p id="reviewNotice" class="form-notice" role="status" aria-live="polite"></p></div>
           </form>
         </div>
       </div>
