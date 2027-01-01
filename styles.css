@@ -232,3 +232,6 @@
 .account-request strong{color:#1b2e54}
 .account-logout{margin-top:18px}
 @media(max-width:600px){.account-page{padding:35px 0 50px}.account-panel{padding:18px}.account-heading h1{font-size:24px}}
+
+.account-field-help{display:block;margin-top:-5px;color:#77849b;font-size:10px;line-height:1.9}
+.account-form button:disabled,.account-enroll button:disabled{opacity:.65;cursor:wait}
