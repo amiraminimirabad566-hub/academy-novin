@@ -161,6 +161,7 @@ async function handle(request, env) {
     const body=String(d.body||"").trim().slice(0,1000);
     const rating=Number(d.rating||5);
     if(displayName.length<2||body.length<10||!Number.isInteger(rating)||rating<1||rating>5) return fail("نام نمایشی، متن نظر و امتیاز را درست وارد کنید.",400,origin);
+    if(d.guardian_consent!==true&&d.guardian_consent!=="true"&&d.guardian_consent!=="on") return fail("تأیید والد یا سرپرست برای ارسال نظر لازم است.",400,origin);
     const now=new Date().toISOString();
     const ins=await env.DB.prepare("INSERT INTO reviews(display_name,relation,course,body,rating,is_published,created_at,updated_at) VALUES(?,?,?,?,?,0,?,?)").bind(displayName,relation,course,body,rating,now,now).run();
     return response({ok:true,id:ins.meta.last_row_id,message:"نظر شما پس از بررسی مدیر آکادمی منتشر خواهد شد."},200,origin);
