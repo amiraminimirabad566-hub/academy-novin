@@ -141,8 +141,14 @@ async function handle(request, env) {
     ).all();
     return response({ results: rows.results || [] }, 200, origin);
   }
-  if (request.method === "GET" && path === "/api/announcements") return response({ results: [] }, 200, origin);
-  if (request.method === "GET" && path === "/api/gallery") return response({ results: [] }, 200, origin);
+  if (request.method === "GET" && path === "/api/announcements") {
+    const rows=await env.DB.prepare("SELECT id,title,body,created_at FROM announcements WHERE is_published=1 ORDER BY created_at DESC LIMIT 50").all();
+    return response({results:rows.results||[]},200,origin);
+  }
+  if (request.method === "GET" && path === "/api/gallery") {
+    const rows=await env.DB.prepare("SELECT id,title,description,image_url,sort_order FROM gallery_items WHERE is_published=1 ORDER BY sort_order,id DESC LIMIT 100").all();
+    return response({results:rows.results||[]},200,origin);
+  }
 
   if (request.method === "GET" && path === "/api/account/csrf") {
     return response({ ok: true, auth: "bearer" }, 200, origin);
@@ -248,6 +254,11 @@ async function handle(request, env) {
       await env.DB.prepare(
         "INSERT INTO enrollments(guardian_id,course_id,offering_id,learner_first_name,note,status,guardian_consent_at,created_at) VALUES(?,?,?,?,?,'new',?,?)"
       ).bind(guardian.id, courseId, offeringId, learnerName, note, now, now).run();
+      if (learnerName) {
+        const exists=await env.DB.prepare("SELECT id FROM students WHERE guardian_id=? AND full_name=? LIMIT 1").bind(guardian.id,learnerName).first();
+        if (!exists) await env.DB.prepare("INSERT INTO students(guardian_id,full_name,phone,email,created_at,updated_at) VALUES(?,?,?,?,?,?)")
+          .bind(guardian.id,learnerName,guardian.phone,guardian.email,now,now).run();
+      }
       return response({ ok: true, message: "درخواست شما ثبت شد." }, 201, origin);
     }
   }
@@ -456,6 +467,11 @@ async function handle(request, env) {
       return response(backup,200,origin);
     }
 
+    if (request.method === "GET" && path === "/api/admin/data" && url.searchParams.get("entity")==="guardians") {
+      if (!canManage("students") && !canManage("payments") && !canManage("messages")) return fail("دسترسی کافی ندارید.",403,origin);
+      const rows=await env.DB.prepare("SELECT id,full_name,phone,email FROM guardians ORDER BY full_name LIMIT 1000").all();
+      return response({ok:true,results:rows.results||[]},200,origin);
+    }
     if (request.method === "GET" && path === "/api/admin/me")
       return response({ok:true,admin:{id:admin.id,full_name:admin.full_name,email:admin.email,role:admin.role}},200,origin);
     if (request.method === "POST" && path === "/api/admin/logout") {
