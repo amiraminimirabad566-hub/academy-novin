@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /manager.html
+Disallow: /account.html
+Sitemap: https://amiraminimirabad566-hub.github.io/academy-novin/sitemap.xml
