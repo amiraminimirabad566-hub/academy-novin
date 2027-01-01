@@ -86,13 +86,13 @@ class GuardianProfileAdmin(admin.ModelAdmin):
 
 @admin.register(Enrollment)
 class EnrollmentAdmin(admin.ModelAdmin):
-    list_display = ("guardian_name", "guardian_phone", "course", "offering", "status", "created_at")
+    list_display = ("guardian_name", "guardian_phone", "user", "course", "offering", "status", "created_at")
     list_filter = ("status", "course", "created_at")
-    search_fields = ("guardian_name", "guardian_phone", "learner_first_name")
+    search_fields = ("guardian_name", "guardian_phone", "learner_first_name", "user__email")
     list_editable = ("status",)
     readonly_fields = ("created_at",)
     fieldsets = (
-        ("اطلاعات درخواست", {"fields": ("guardian_name", "guardian_phone", "learner_first_name", "course", "offering", "note", "guardian_consent", "created_at")}),
+        ("اطلاعات درخواست", {"fields": ("user", "guardian_name", "guardian_phone", "learner_first_name", "course", "offering", "note", "guardian_consent", "created_at")}),
         ("پیگیری مدیر", {"fields": ("status", "admin_note")}),
     )
 
