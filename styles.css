@@ -235,3 +235,42 @@
 
 .account-field-help{display:block;margin-top:-5px;color:#77849b;font-size:10px;line-height:1.9}
 .account-form button:disabled,.account-enroll button:disabled{opacity:.65;cursor:wait}
+
+
+/* Dynamic academy sections */
+.teachers,.active-classes,.testimonials,.location-section{background:#f7f9fd}
+.teacher-grid,.active-class-grid,.review-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:26px}
+.teacher-card,.active-class-card,.review-card,.review-form-panel{background:#fff;border:1px solid #e5ebf4;border-radius:18px;padding:22px;box-shadow:0 12px 32px #1c3d6b08}
+.teacher-specialty,.active-class-category{display:inline-flex;padding:6px 10px;border-radius:30px;background:#edf3ff;color:#155eef;font-size:12px;font-weight:700}
+.teacher-name,.active-class-title{margin:14px 0 8px;font-size:20px;color:#172b50}
+.teacher-bio,.active-class-description{color:#66748b;line-height:2;font-size:14px}
+.dynamic-empty{grid-column:1/-1;margin:0;padding:24px;border:1px dashed #cbd6e6;border-radius:14px;color:#64748b;background:#fff;text-align:center;line-height:2}
+.active-class-card dl{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0}
+.active-class-card dl div{background:#f7f9fd;border-radius:10px;padding:10px}
+.active-class-card dt{font-size:11px;color:#73819a}
+.active-class-card dd{margin:5px 0 0;font-size:13px;font-weight:700;color:#263a5e;line-height:1.7}
+.review-stars{color:#e6a11a;letter-spacing:3px;font-size:19px}
+.review-body{margin:12px 0 18px;padding:0;color:#4b5b73;line-height:2.1;font-size:14px}
+.review-author{display:block;color:#1a3157}
+.review-meta{display:block;margin-top:5px;color:#7b879a}
+.review-form-panel{margin-top:24px}
+.review-form-panel h3{margin:0 0 8px;color:#1b3158}
+.review-form-panel>p{color:#69778d;font-size:13px;line-height:2}
+.public-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin-top:18px}
+.public-form label{display:grid;gap:7px;color:#354663;font-size:13px;font-weight:700}
+.public-form input,.public-form select,.public-form textarea{width:100%;min-height:45px;padding:11px 13px;border:1px solid #dce5f1;border-radius:10px;background:#fbfcff;color:#26344d;font:inherit}
+.public-form textarea{resize:vertical}
+.public-form .wide{grid-column:1/-1}
+.public-form .consent{display:flex;align-items:flex-start;gap:9px;font-weight:500;line-height:1.9}
+.public-form .consent input{width:18px;height:18px;min-height:18px;flex:0 0 auto;margin-top:3px}
+.form-notice{min-height:22px;color:#155eef;font-size:13px;line-height:1.8}
+.manager-login-inline{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-top:18px;padding-top:14px;border-top:1px solid #e7edf5;color:#718096;font-size:12px}
+.manager-login-inline a{color:#155eef;font-weight:700;text-decoration:none}
+.location-grid{display:grid;grid-template-columns:.8fr 1.2fr;gap:28px;align-items:center}
+.location-grid h2{font-size:30px;color:#1a3157}
+.location-grid p{line-height:2;color:#64748b}
+.location-disclaimer{font-size:12px}
+.map-frame{height:350px;overflow:hidden;border-radius:18px;border:1px solid #dfe7f2;box-shadow:0 14px 35px #17345d12}
+.map-frame iframe{width:100%;height:100%;border:0}
+@media(max-width:850px){.teacher-grid,.active-class-grid,.review-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.location-grid{grid-template-columns:1fr}.map-frame{height:300px}}
+@media(max-width:560px){.teacher-grid,.active-class-grid,.review-grid,.public-form{grid-template-columns:1fr}.public-form .wide{grid-column:auto}.active-class-card dl{grid-template-columns:1fr 1fr}.manager-login-inline{align-items:flex-start;flex-direction:column}.location-grid h2{font-size:24px}}
