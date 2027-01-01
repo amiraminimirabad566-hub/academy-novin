@@ -88,6 +88,9 @@ else:
     }
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+CORS_ALLOW_CREDENTIALS = True
+SESSION_COOKIE_SAMESITE = "None"
+CSRF_COOKIE_SAMESITE = "None"
 CORS_ALLOWED_ORIGINS = [x.strip() for x in os.environ.get(
     "CORS_ALLOWED_ORIGINS", "https://amiraminimirabad566-hub.github.io"
 ).split(",") if x.strip()]
