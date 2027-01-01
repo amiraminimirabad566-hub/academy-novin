@@ -26,3 +26,8 @@
 .slide-image-caption{position:absolute;z-index:2;left:max(28px,calc((100% - 1160px)/2));top:50%;transform:translateY(-50%);width:min(250px,22vw);color:#d7e2f5a8;font-size:13px;font-weight:600;line-height:2.1;text-align:left;pointer-events:none}
 @media(max-width:900px){.slide-image-caption{left:24px;width:190px;font-size:11px}}
 @media(max-width:600px){.slide-image-caption{left:18px;top:auto;bottom:112px;transform:none;width:135px;font-size:9px;line-height:1.9}}
+
+/* Final caption placement: keep it in the clear left-side space on every screen. */
+.slide-image-caption{left:max(24px,calc((100% - 1160px)/2));right:auto;top:50%;bottom:auto;transform:translateY(-50%);width:min(250px,24%);text-align:left;color:#d7e2f5b8;font-size:13px;line-height:2.1;text-shadow:0 1px 8px #07122b99}
+@media(max-width:900px){.slide-image-caption{left:20px;width:27%;font-size:11px}}
+@media(max-width:600px){.slide-image-caption{left:14px;top:50%;bottom:auto;transform:translateY(-50%);width:30%;font-size:9px;line-height:1.9}}
