@@ -1,9 +1,11 @@
 from django.db import models
 from django.utils import timezone
 
+
 class Course(models.Model):
     title = models.CharField("عنوان دوره", max_length=120, unique=True)
     description = models.TextField("توضیحات", blank=True)
+    image = models.ImageField("تصویر دوره", upload_to="course-images/", blank=True)
     is_active = models.BooleanField("فعال", default=True)
     sort_order = models.PositiveSmallIntegerField("ترتیب نمایش", default=0)
     created_at = models.DateTimeField("تاریخ ایجاد", auto_now_add=True)
@@ -15,6 +17,7 @@ class Course(models.Model):
 
     def __str__(self):
         return self.title
+
 
 class CourseOffering(models.Model):
     category = models.ForeignKey(Course, on_delete=models.CASCADE, related_name="offerings", verbose_name="حوزه آموزشی")
@@ -61,6 +64,7 @@ class Enrollment(models.Model):
 
     def __str__(self):
         return f"{self.guardian_name} - {self.course}"
+
 
 class Announcement(models.Model):
     title = models.CharField("عنوان اطلاعیه", max_length=160)
