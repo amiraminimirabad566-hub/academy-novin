@@ -70,6 +70,7 @@ body.demo-locked .demo-shell,body.demo-locked .toast{display:none!important}
  <nav class="navlist" aria-label="منوی مدیریت">
   <button class="active" data-page="dashboard">نمای کلی</button>
   <button data-page="courses">دوره‌ها</button>
+  <button data-page="images">تصاویر</button>
   <button data-page="classes">کلاس‌ها</button>
   <button data-page="announcements">اطلاعیه‌ها</button>
   <button data-page="requests">درخواست‌ها</button>
@@ -98,6 +99,14 @@ body.demo-locked .demo-shell,body.demo-locked .toast{display:none!important}
    <div class="toolbar"><button class="btn" id="addCourse">افزودن دوره نمونه</button></div>
    <div class="table-wrap"><table><thead><tr><th>عنوان دوره</th><th>وضعیت</th><th>عملیات</th></tr></thead><tbody id="courseRows"></tbody></table></div>
   </section>
+  <section class="section" id="images">
+   <div class="heading"><div><h1>مدیریت تصاویر</h1><p>بارگذاری و جایگزینی عکس دوره‌ها و تصاویر گالری</p></div></div>
+   <div class="grid-two">
+    <article class="panel"><h3>تصاویر چهار حوزه آموزشی</h3><p class="muted" style="font-size:12px;line-height:2">برای بارگذاری عکس دوره، وارد پنل اصلی سرور شوید. در صفحه هر دوره می‌توانید تصویر را انتخاب، پیش‌نمایش و جایگزین کنید.</p><a class="btn secondary" id="courseImageAdminLink" href="#" target="_blank" rel="noopener">مدیریت عکس دوره‌ها</a></article>
+    <article class="panel"><h3>تصاویر گالری سایت</h3><p class="muted" style="font-size:12px;line-height:2">تصاویر گالری نیز پس از اتصال سرور از همین بخش مدیریت می‌شوند؛ امکان افزودن عنوان، توضیح، ترتیب نمایش و انتشار وجود دارد.</p><a class="btn secondary" id="galleryImageAdminLink" href="#" target="_blank" rel="noopener">مدیریت عکس‌های گالری</a></article>
+   </div>
+   <p class="notice" style="margin-top:14px">این صفحه نسخه نمایشی است و فایل‌ها را ذخیره نمی‌کند. بارگذاری واقعی فقط در پنل امن سرور انجام می‌شود.</p>
+  </section>
   <section class="section" id="classes">
    <div class="heading"><div><h1>کلاس‌ها</h1><p>افزودن و حذف کلاس‌های نمایشی</p></div></div>
    <div class="panel" style="margin-bottom:14px"><form id="classForm" class="form-grid"><div class="field"><label for="className">عنوان کلاس</label><input id="className" maxlength="80" required placeholder="مثلاً مبانی کامپیوتر"></div><div class="field"><label for="classCategory">حوزه آموزشی</label><select id="classCategory"><option>کلاس‌های تقویتی</option><option>آموزش کامپیوتر</option><option>آموزش ابتدایی زبان</option><option>هوش مصنوعی</option></select></div><div class="field full"><button class="btn" type="submit">افزودن به فهرست آزمایشی</button></div></form></div>
@@ -118,7 +127,7 @@ body.demo-locked .demo-shell,body.demo-locked .toast{display:none!important}
 <div class="toast" id="toast" role="status"></div>
 <script>
 (function(){
- const data={courses:["کلاس‌های تقویتی","آموزش کامپیوتر","آموزش ابتدایی زبان","هوش مصنوعی"],classes:[{name:"ریاضی پایه",category:"کلاس‌های تقویتی"},{name:"مهارت‌های پایه کامپیوتر",category:"آموزش کامپیوتر"},{name:"زبان انگلیسی مقدماتی",category:"آموزش ابتدایی زبان"}],news:[{title:"اطلاعیه نمونه آکادمی",body:"این متن صرفاً برای نمایش نحوه انتشار اطلاعیه در پنل آزمایشی است."},{title:"به‌روزرسانی دوره‌ها",body:"جزئیات کلاس‌ها در نسخه واقعی پس از تأیید مدیر منتشر می‌شود."}]};
+ const api=(window.ACADEMY_ADMIN_URL||"").replace(/\\/$/,"");\n const courseLink=document.getElementById("courseImageAdminLink");\n const galleryLink=document.getElementById("galleryImageAdminLink");\n if(api){courseLink.href=api+"/admin/academy_core/course/";galleryLink.href=api+"/admin/academy_core/galleryimage/";}\n else{[courseLink,galleryLink].forEach(a=>{a.removeAttribute("href");a.setAttribute("aria-disabled","true");a.classList.add("ghost");a.textContent="پس از اتصال سرور فعال می‌شود";});}\n const data={courses:["کلاس‌های تقویتی","آموزش کامپیوتر","آموزش ابتدایی زبان","هوش مصنوعی"],classes:[{name:"ریاضی پایه",category:"کلاس‌های تقویتی"},{name:"مهارت‌های پایه کامپیوتر",category:"آموزش کامپیوتر"},{name:"زبان انگلیسی مقدماتی",category:"آموزش ابتدایی زبان"}],news:[{title:"اطلاعیه نمونه آکادمی",body:"این متن صرفاً برای نمایش نحوه انتشار اطلاعیه در پنل آزمایشی است."},{title:"به‌روزرسانی دوره‌ها",body:"جزئیات کلاس‌ها در نسخه واقعی پس از تأیید مدیر منتشر می‌شود."}]};
  const $=id=>document.getElementById(id);
  function toast(s){const t=$("toast");t.textContent=s;t.style.display="block";setTimeout(()=>t.style.display="none",2200)}
  function render(){
@@ -128,7 +137,7 @@ body.demo-locked .demo-shell,body.demo-locked .toast{display:none!important}
   $("statCourses").textContent=data.courses.length;$("statClasses").textContent=data.classes.length;$("statNews").textContent=data.news.length;
  }
  function safe(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
- function show(id){document.querySelectorAll(".section").forEach(s=>s.classList.toggle("active",s.id===id));document.querySelectorAll("[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===id));$("pageTitle").textContent=({dashboard:"نمای کلی",courses:"دوره‌ها",classes:"کلاس‌ها",announcements:"اطلاعیه‌ها",requests:"درخواست‌ها"})[id]||"مدیریت";window.scrollTo(0,0)}
+ function show(id){document.querySelectorAll(".section").forEach(s=>s.classList.toggle("active",s.id===id));document.querySelectorAll("[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===id));$("pageTitle").textContent=({dashboard:"نمای کلی",courses:"دوره‌ها",images:"مدیریت تصاویر",classes:"کلاس‌ها",announcements:"اطلاعیه‌ها",requests:"درخواست‌ها"})[id]||"مدیریت";window.scrollTo(0,0)}
  document.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>show(b.dataset.page)));
  document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>show(b.dataset.go)));
  $("addCourse").addEventListener("click",()=>{const v=prompt("عنوان دوره نمونه را وارد کنید:");if(v&&v.trim()){data.courses.push(v.trim().slice(0,80));render();toast("دوره فقط به فهرست نمایشی اضافه شد.");}});
