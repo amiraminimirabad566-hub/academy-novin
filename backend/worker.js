@@ -256,26 +256,19 @@ async function handle(request, env) {
     if (count && count.total > 0) return fail("راه‌اندازی اولیه قبلاً انجام شده است.", 409, origin);
     let data;
     try { data = await readBody(request); } catch (_) { return fail("اطلاعات ارسالی معتبر نیست.", 400, origin); }
-    if (!Array.isArray(data.managers) || data.managers.length !== 3) return fail("برای راه‌اندازی باید دقیقاً سه مدیر معرفی شوند.", 400, origin);
-    const seen = new Set();
-    for (const manager of data.managers) {
-      const name = String(manager.full_name || "").trim();
-      const email = String(manager.email || "").trim().toLowerCase();
-      const password = String(manager.password || "");
-      if (name.length < 2 || name.length > 100 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254)
-        return fail("نام یا ایمیل یکی از مدیران معتبر نیست.", 400, origin);
-      if (password.length < 12 || password.length > 128) return fail("رمز هر مدیر باید دست‌کم ۱۲ نویسه باشد.", 400, origin);
-      if (seen.has(email)) return fail("ایمیل مدیران باید متفاوت باشد.", 400, origin);
-      seen.add(email);
-    }
+    const manager = data.manager || {};
+    const name = String(manager.full_name || "").trim();
+    const email = String(manager.email || "").trim().toLowerCase();
+    const password = String(manager.password || "");
+    if (name.length < 2 || name.length > 100 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254)
+      return fail("نام یا ایمیل مدیر معتبر نیست.", 400, origin);
+    if (password.length < 12 || password.length > 128) return fail("رمز مدیر باید دست‌کم ۱۲ نویسه باشد.", 400, origin);
     const now = new Date().toISOString();
-    for (const manager of data.managers) {
-      const salt = bytesToBase64(crypto.getRandomValues(new Uint8Array(16)));
-      const digest = await passwordDigest(String(manager.password), salt);
-      await env.DB.prepare("INSERT INTO admin_users(full_name,email,password_salt,password_hash,role,is_active,created_at) VALUES(?,?,?,?, 'manager',1,?)")
-        .bind(String(manager.full_name).trim(), String(manager.email).trim().toLowerCase(), salt, digest, now).run();
-    }
-    return response({ok:true,message:"سه حساب مدیر با موفقیت ساخته شد. کلید راه‌اندازی دیگر قابل استفاده نیست."},201,origin);
+    const salt = bytesToBase64(crypto.getRandomValues(new Uint8Array(16)));
+    const digest = await passwordDigest(password, salt);
+    await env.DB.prepare("INSERT INTO admin_users(full_name,email,password_salt,password_hash,role,is_active,created_at) VALUES(?,?,?,?, 'manager',1,?)")
+      .bind(name, email, salt, digest, now).run();
+    return response({ok:true,message:"حساب مشترک مدیر با موفقیت ساخته شد. هر سه مدیر می‌توانند با همین ایمیل و رمز وارد شوند."},201,origin);
   }
 
   if (request.method === "POST" && path === "/api/admin/login") {
