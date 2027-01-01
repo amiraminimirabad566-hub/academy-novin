@@ -441,7 +441,7 @@ async function handle(request, env) {
         env.DB.prepare("SELECT COUNT(*) AS total FROM students WHERE is_active=1").first(),
         env.DB.prepare("SELECT e.id,e.learner_first_name,c.title AS course,COALESCE(o.price,'0') AS price,COALESCE((SELECT SUM(p.amount) FROM payments p WHERE p.enrollment_id=e.id),0) AS paid FROM enrollments e JOIN courses c ON c.id=e.course_id LEFT JOIN offerings o ON o.id=e.offering_id WHERE e.status='accepted'").all()
       ]);
-      const debtRows=(debts.results||[]).map(x=>{const fee=Number(String(x.price||"0").replace(/[^0-9.]/g,""))||0;return {...x,fee,balance:Math.max(0,fee-Number(x.paid||0))};});
+      const debtRows=(debts.results||[]).map(x=>{const fee=Number(normalizeDigits(x.price||"0").replace(/[^0-9.]/g,""))||0;return {...x,fee,balance:Math.max(0,fee-Number(x.paid||0))};});
       return response({ok:true,enrollments:enroll.results||[],payments:paid||{total:0,count:0},courses:courses.results||[],students:students||{total:0},debts:debtRows},200,origin);
     }
     if (request.method === "POST" && path === "/api/admin/admin-users") {
