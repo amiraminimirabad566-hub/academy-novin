@@ -30,8 +30,6 @@
   dots.forEach(dot => dot.addEventListener("click", () => { show(Number(dot.dataset.go)); start(); }));
   previous?.addEventListener("click", () => { show(active - 1); start(); });
   next?.addEventListener("click", () => { show(active + 1); start(); });
-  root.addEventListener("mouseenter", stop);
-  root.addEventListener("mouseleave", start);
   root.addEventListener("focusin", stop);
   root.addEventListener("focusout", event => { if (!root.contains(event.relatedTarget)) start(); });
   document.addEventListener("visibilitychange", () => document.hidden ? stop() : start());
