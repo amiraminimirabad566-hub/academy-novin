@@ -128,3 +128,36 @@ document.querySelectorAll("[data-course-select]").forEach((link) => {
     }
   });
 });
+
+/* Stage 4: filter the course catalog by category. */
+const courseFilterButtons = document.querySelectorAll("[data-course-filter]");
+const courseCards = document.querySelectorAll(".course-card[data-course-category]");
+const courseFilterStatus = document.getElementById("courseFilterStatus");
+
+if (courseFilterButtons.length && courseCards.length) {
+  courseFilterButtons.forEach((button) => {
+    button.addEventListener("click", () => {
+      const selected = button.dataset.courseFilter;
+      let visibleCount = 0;
+
+      courseCards.forEach((card) => {
+        const show = selected === "all" || card.dataset.courseCategory === selected;
+        card.hidden = !show;
+        if (show) visibleCount += 1;
+      });
+
+      courseFilterButtons.forEach((item) => {
+        const active = item === button;
+        item.classList.toggle("is-active", active);
+        item.setAttribute("aria-pressed", String(active));
+      });
+
+      if (courseFilterStatus) {
+        const label = button.textContent.trim().replace(/۴/g, "").trim();
+        courseFilterStatus.textContent = selected === "all"
+          ? "نمایش همه " + visibleCount + " دوره آموزشی"
+          : "نمایش " + visibleCount + " دوره در دسته «" + label + "»";
+      }
+    });
+  });
+}
