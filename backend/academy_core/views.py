@@ -8,17 +8,11 @@ from django.db import IntegrityError, transaction
 from django.views.decorators.csrf import ensure_csrf_cookie, csrf_protect
 from django.http import JsonResponse
 from django.views.decorators.http import require_GET, require_POST
-from django.views.decorators.csrf import csrf_exempt
 from django.utils import timezone
 from django.core.cache import cache
-from django.conf import settings
 from django.contrib.admin.views.decorators import staff_member_required
 from django.shortcuts import render
 from .models import Announcement, Course, CourseOffering, Enrollment, GalleryImage, GuardianProfile
-
-
-def _origin_allowed(request):
-    return request.headers.get("Origin", "") in settings.CORS_ALLOWED_ORIGINS
 
 
 @staff_member_required(login_url="/admin/login/")
@@ -78,63 +72,13 @@ def announcements(request):
     return JsonResponse({"results": data})
 
 
-@csrf_exempt
+@csrf_protect
 @require_POST
 def create_enrollment(request):
-    if not _origin_allowed(request):
-        return JsonResponse({"error": "مبدأ درخواست مجاز نیست."}, status=403)
-    ip = request.META.get("REMOTE_ADDR", "unknown")
-    key = "enroll-rate:" + ip
-    count = cache.get(key, 0)
-    if count >= 5:
-        return JsonResponse({"error": "تعداد درخواست‌ها زیاد است. کمی بعد دوباره تلاش کنید."}, status=429)
-    cache.set(key, count + 1, 60 * 60)
-    try:
-        data = json.loads(request.body.decode("utf-8"))
-    except (ValueError, UnicodeDecodeError):
-        return JsonResponse({"error": "اطلاعات ارسالی معتبر نیست."}, status=400)
-    if data.get("website"):
-        return JsonResponse({"ok": True, "message": "درخواست ثبت شد."})
-    guardian = str(data.get("guardian_name", "")).strip()
-    phone = re.sub(r"[\s()-]", "", str(data.get("guardian_phone", "")))
-    first_name = str(data.get("learner_first_name", "")).strip()
-    note = str(data.get("note", "")).strip()
-    try:
-        offering_id = int(data.get("offering_id") or 0)
-    except (TypeError, ValueError):
-        offering_id = 0
-    try:
-        course_id = int(data.get("course_id") or 0)
-    except (TypeError, ValueError):
-        course_id = 0
-    if len(guardian) < 2 or len(guardian) > 100:
-        return JsonResponse({"error": "نام والد یا سرپرست را درست وارد کنید."}, status=400)
-    if not re.fullmatch(r"\+?[0-9]{8,15}", phone):
-        return JsonResponse({"error": "شماره تماس معتبر نیست."}, status=400)
-    if not data.get("guardian_consent"):
-        return JsonResponse({"error": "تأیید والد یا سرپرست الزامی است."}, status=400)
-    if len(first_name) > 60 or len(note) > 500:
-        return JsonResponse({"error": "طول یکی از فیلدها بیش از حد مجاز است."}, status=400)
-    offering = None
-    if offering_id:
-        offering = CourseOffering.objects.filter(pk=offering_id, is_active=True, category__is_active=True).select_related("category").first()
-        if not offering:
-            return JsonResponse({"error": "کلاس انتخاب‌شده در دسترس نیست."}, status=400)
-        course = offering.category
-    else:
-        course = Course.objects.filter(pk=course_id, is_active=True).first()
-    if not course:
-        return JsonResponse({"error": "لطفاً یک کلاس فعال را انتخاب کنید."}, status=400)
-    Enrollment.objects.create(
-        guardian_name=guardian,
-        guardian_phone=phone,
-        learner_first_name=first_name,
-        course=course,
-        offering=offering,
-        note=note,
-        guardian_consent=True,
-    )
-    return JsonResponse({"ok": True, "message": "درخواست شما ثبت شد. مسئول آکادمی برای پیگیری تماس می‌گیرد."}, status=201)
+    return JsonResponse({
+        "ok": False,
+        "error": "ثبت درخواست عمومی غیرفعال است. والد یا سرپرست باید از صفحه حساب کاربری وارد شود."
+    }, status=410)
 
 
 @require_GET
@@ -198,6 +142,7 @@ def account_register(request):
             GuardianProfile.objects.create(user=candidate, full_name=full_name, phone=phone)
     except IntegrityError:
         return _account_error("ساخت حساب انجام نشد. اگر قبلاً حساب دارید وارد شوید.", 409)
+    cache.delete(key)
     login(request, candidate)
     return JsonResponse({"ok": True, "message": "حساب والد یا سرپرست ساخته شد.", "account": {
         "full_name": full_name, "email": email, "phone": phone
