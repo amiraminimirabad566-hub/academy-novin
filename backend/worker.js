@@ -54,9 +54,9 @@ function normalizeDigits(value) {
   return String(value || "").replace(/[۰-۹]/g, function (d) { return String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)); })
     .replace(/[٠-٩]/g, function (d) { return String("٠١٢٣٤٥٦٧٨٩".indexOf(d)); });
 }
-async function readBody(request) {
+async function readBody(request, maxBytes = 20000) {
   const raw = await request.text();
-  if (raw.length > 20000) throw new Error("حجم اطلاعات ارسالی بیش از حد مجاز است.");
+  if (raw.length > maxBytes) throw new Error("حجم اطلاعات ارسالی بیش از حد مجاز است.");
   return JSON.parse(raw || "{}");
 }
 async function rateLimit(db, key, max, windowSeconds) {
@@ -345,7 +345,7 @@ async function handle(request, env) {
       return response({ok:true,results:rows.results||[]},200,origin);
     }
     if (request.method === "POST" && path === "/api/admin/save") {
-      let data; try { data = await readBody(request); } catch (_) { return fail("اطلاعات ارسالی معتبر نیست.",400,origin); }
+      let data; try { data = await readBody(request,1200000); } catch (_) { return fail("اطلاعات ارسالی معتبر نیست.",400,origin); }
       const entity=String(data.entity||""); const cfg=entityConfig[entity];
       if (!cfg || !canManage(cfg.area)) return fail("سطح دسترسی یا بخش انتخاب‌شده معتبر نیست.",403,origin);
       const values=data.values||{}; const fields=cfg.fields.filter(k=>Object.prototype.hasOwnProperty.call(values,k));
