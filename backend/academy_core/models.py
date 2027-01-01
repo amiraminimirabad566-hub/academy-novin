@@ -41,11 +41,26 @@ class CourseOffering(models.Model):
         return self.category.title + " — " + self.title
 
 
+class GuardianProfile(models.Model):
+    user = models.OneToOneField("auth.User", on_delete=models.CASCADE, related_name="guardian_profile")
+    full_name = models.CharField("نام والد یا سرپرست", max_length=100)
+    phone = models.CharField("شماره تماس والد یا سرپرست", max_length=20)
+    created_at = models.DateTimeField("تاریخ ایجاد حساب", auto_now_add=True)
+
+    class Meta:
+        verbose_name = "حساب والد یا سرپرست"
+        verbose_name_plural = "حساب‌های والد و سرپرست"
+
+    def __str__(self):
+        return self.full_name
+
+
 class Enrollment(models.Model):
     STATUS_CHOICES = [
         ("new", "جدید"), ("contacted", "تماس گرفته شد"),
         ("accepted", "پذیرفته شد"), ("rejected", "بسته شد"),
     ]
+    user = models.ForeignKey("auth.User", on_delete=models.SET_NULL, null=True, blank=True, related_name="academy_enrollments", verbose_name="حساب والد/سرپرست")
     guardian_name = models.CharField("نام والد/سرپرست", max_length=100)
     guardian_phone = models.CharField("شماره تماس والد/سرپرست", max_length=20)
     learner_first_name = models.CharField("نام کوچک دانش‌آموز (اختیاری)", max_length=60, blank=True)
