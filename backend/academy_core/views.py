@@ -10,8 +10,10 @@ from django.contrib.admin.views.decorators import staff_member_required
 from django.shortcuts import render
 from .models import Announcement, Course, CourseOffering, Enrollment
 
+
 def _origin_allowed(request):
     return request.headers.get("Origin", "") in settings.CORS_ALLOWED_ORIGINS
+
 
 @staff_member_required(login_url="/admin/login/")
 def manager_dashboard(request):
@@ -27,14 +29,23 @@ def manager_dashboard(request):
     }
     return render(request, "academy_core/manager_dashboard.html", context)
 
+
 @require_GET
 def health(request):
     return JsonResponse({"status": "ok", "service": "academy-novin"})
 
+
 @require_GET
 def courses(request):
-    rows = Course.objects.filter(is_active=True).values("id", "title", "description")
-    return JsonResponse({"results": list(rows)})
+    rows = Course.objects.filter(is_active=True)
+    data = [{
+        "id": item.id,
+        "title": item.title,
+        "description": item.description,
+        "image_url": request.build_absolute_uri(item.image.url) if item.image else None,
+    } for item in rows]
+    return JsonResponse({"results": data})
+
 
 @require_GET
 def offerings(request):
@@ -53,11 +64,13 @@ def offerings(request):
     } for item in rows]
     return JsonResponse({"results": data})
 
+
 @require_GET
 def announcements(request):
     rows = Announcement.objects.filter(is_published=True, publish_at__lte=timezone.now()).values("id", "title", "body", "publish_at")
     data = [{"id": x["id"], "title": x["title"], "body": x["body"], "publish_at": x["publish_at"].isoformat()} for x in rows]
     return JsonResponse({"results": data})
+
 
 @csrf_exempt
 @require_POST
