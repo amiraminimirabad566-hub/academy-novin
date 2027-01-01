@@ -12,6 +12,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="icon" type="image/svg+xml" href="logo.svg">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="homepage-hero.css">
 </head>
 <body>
   <header class="site-header">
@@ -35,34 +36,51 @@
   </header>
 
   <main>
-    <section class="hero" id="home">
-      <div class="hero-glow glow-one"></div><div class="hero-glow glow-two"></div>
-      <div class="container hero-grid">
-        <div class="hero-copy">
-          <span class="eyebrow"><i></i> شروع یک مسیر تازه برای یادگیری</span>
-          <h1>آینده‌ات را با<br><span>یادگیری</span> بساز.</h1>
-          <p>در آکادمی نوین، قدم‌به‌قدم مهارت‌های تازه یاد بگیر، توانایی‌هایت را پرورش بده و برای فرصت‌های فردا آماده شو.</p>
-          <div class="hero-actions">
-            <a class="btn btn-primary" href="#courses">مشاهده دوره‌ها <span>←</span></a>
-            <a class="btn btn-light" href="#about">آشنایی با آکادمی</a>
+    <section class="home-slider" id="home" aria-label="معرفی آکادمی نوین">
+      <div class="slider-track" id="homeSliderTrack">
+        <article class="hero-slide is-active" data-slide="0">
+          <img class="slide-image" src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=2000&q=85" alt="گروهی از دانش‌آموزان در حال یادگیری گروهی" fetchpriority="high">
+          <div class="slide-shade"></div>
+          <div class="container slide-content">
+            <span class="slide-eyebrow"><i></i> آکادمی نوین؛ یادگیری برای آینده</span>
+            <h1>مسیر آینده‌ات را<br><span>از یادگیری شروع کن.</span></h1>
+            <p>با آموزش‌های کاربردی، قدم‌به‌قدم توانایی‌هایت را تقویت کن و مهارت‌های تازه بساز.</p>
+            <div class="slide-actions"><a class="slide-btn primary" href="#courses">مشاهده زمینه‌های آموزشی <b>←</b></a><a class="slide-btn secondary" href="#about">آشنایی با نوین</a></div>
           </div>
-          <div class="hero-note"><span class="note-icon">✦</span><span>یادگیری، سرمایه‌ای برای تمام عمر</span></div>
-        </div>
-        <div class="hero-art" aria-label="تصویرسازی مفهومی یادگیری">
-          <div class="art-orbit orbit-a"></div><div class="art-orbit orbit-b"></div>
-          <div class="art-card card-main">
-            <div class="art-top"><span class="art-dot"></span><span class="art-dot"></span><span class="art-dot"></span><b>مسیر پیشرفت</b></div>
-            <div class="book-illustration"><div class="book-page page-left"></div><div class="book-page page-right"></div><div class="book-spine"></div></div>
-            <div class="art-lines"><i></i><i></i><i></i></div>
-            <div class="art-bottom"><span>یاد بگیر</span><span class="check-mark">✓</span></div>
+          <span class="slide-index">۰۱ <i>/</i> ۰۳</span>
+        </article>
+        <article class="hero-slide" data-slide="1" aria-hidden="true">
+          <img class="slide-image" src="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=2000&q=85" alt="یادگیری مهارت‌های دیجیتال با رایانه" loading="lazy">
+          <div class="slide-shade"></div>
+          <div class="container slide-content">
+            <span class="slide-eyebrow"><i></i> مهارت‌های کاربردی دنیای امروز</span>
+            <h2>فناوری را یاد بگیر؛<br><span>با ایده‌هایت پیش برو.</span></h2>
+            <p>از آشنایی با کامپیوتر تا شناخت دنیای هوش مصنوعی؛ یادگیری را از پایه آغاز کن.</p>
+            <div class="slide-actions"><a class="slide-btn primary" href="#courses">دیدن دوره‌های کامپیوتر <b>←</b></a><a class="slide-btn secondary" href="#contact">درخواست راهنمایی</a></div>
           </div>
-          <div class="floating-chip chip-ai"><span>✧</span> هوش مصنوعی</div>
-          <div class="floating-chip chip-lang"><span>文</span> زبان‌آموزی</div>
-          <div class="floating-chip chip-code"><span>⌘</span> مهارت دیجیتال</div>
-          <div class="spark spark-one">✦</div><div class="spark spark-two">✧</div>
-        </div>
+          <span class="slide-index">۰۲ <i>/</i> ۰۳</span>
+        </article>
+        <article class="hero-slide" data-slide="2" aria-hidden="true">
+          <img class="slide-image" src="https://images.unsplash.com/photo-1434030216411-0b793f4b4173?auto=format&fit=crop&w=2000&q=85" alt="مطالعه و تمرین برای یادگیری بهتر" loading="lazy">
+          <div class="slide-shade"></div>
+          <div class="container slide-content">
+            <span class="slide-eyebrow"><i></i> هر قدم، یک پیشرفت تازه</span>
+            <h2>از پایه شروع کن؛<br><span>با تمرین پیشرفت کن.</span></h2>
+            <p>برای تقویت درس‌ها و شروع یادگیری زبان، مسیر مناسب خودت را در نوین پیدا کن.</p>
+            <div class="slide-actions"><a class="slide-btn primary" href="#courses">انتخاب مسیر یادگیری <b>←</b></a><a class="slide-btn secondary" href="#contact">ارتباط با آکادمی</a></div>
+          </div>
+          <span class="slide-index">۰۳ <i>/</i> ۰۳</span>
+        </article>
       </div>
-      <div class="hero-bottom"><div class="container bottom-inner"><span>آموزش با نگاه به آینده</span><span class="bottom-line"></span><span>ارومیه · روستای بالو</span></div></div>
+      <div class="slider-controls container">
+        <div class="slider-dots" role="group" aria-label="انتخاب اسلاید">
+          <button class="slider-dot is-active" type="button" aria-label="نمایش اسلاید اول" aria-pressed="true" data-go="0"></button>
+          <button class="slider-dot" type="button" aria-label="نمایش اسلاید دوم" aria-pressed="false" data-go="1"></button>
+          <button class="slider-dot" type="button" aria-label="نمایش اسلاید سوم" aria-pressed="false" data-go="2"></button>
+        </div>
+        <div class="slider-arrows"><button type="button" id="sliderPrev" aria-label="اسلاید قبلی">→</button><button type="button" id="sliderNext" aria-label="اسلاید بعدی">←</button></div>
+        <span class="slider-caption">آموزش، مهارت، آینده</span>
+      </div>
     </section>
 
     <section class="intro section-pad" id="about">
@@ -162,5 +180,6 @@
   <footer class="site-footer"><div class="container footer-main"><a class="brand footer-brand" href="#home"><img class="brand-logo" src="logo.svg" alt="لوگوی آکادمی نوین" width="48" height="48"><span><strong>آکادمی نوین</strong><small>یادگیری برای آینده</small></span></a><p>هر روز، فرصتی برای یادگیری.</p><a href="#home" class="back-top">بازگشت به بالا ↑</a></div><div class="container footer-bottom"><span>© آکادمی نوین</span><span>ارومیه، روستای بالو</span><a href="privacy.html">حریم خصوصی</a></div></footer>
   <script src="config.js"></script>
   <script src="script.js"></script>
+  <script src="homepage-hero.js" defer></script>
 </body>
 </html>
