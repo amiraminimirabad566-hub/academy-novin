@@ -13,3 +13,7 @@
 @media(max-width:900px){.home-slider{height:650px;min-height:570px}.slide-shade{background:linear-gradient(90deg,rgba(7,18,43,.86),rgba(9,24,54,.52)),linear-gradient(0deg,rgba(5,15,36,.35),transparent 60%)}.slide-content h1,.slide-content h2{font-size:clamp(38px,7vw,60px)}}
 @media(max-width:600px){.home-slider{height:620px;min-height:570px;max-height:680px}.slide-image{object-position:55% center}.slide-shade{background:linear-gradient(90deg,rgba(7,18,43,.83),rgba(9,24,54,.57)),linear-gradient(0deg,rgba(5,15,36,.45),transparent 65%)}.slide-content{padding-top:0;padding-bottom:95px}.slide-eyebrow{font-size:11px;margin-bottom:16px}.slide-content h1,.slide-content h2{font-size:clamp(34px,9vw,48px);line-height:1.5;letter-spacing:-.7px}.slide-content p{font-size:12px;line-height:2.1;max-width:95%}.slide-actions{margin-top:23px;gap:9px}.slide-btn{min-height:45px;padding:10px 13px;font-size:10px}.slider-controls{bottom:22px;gap:12px}.slider-arrows button{width:34px;height:34px}.slider-caption{font-size:9px}.slide-index{bottom:29px;left:24px;font-size:11px}}
 @media(prefers-reduced-motion:reduce){.hero-slide,.slide-image,.slide-btn,.slider-dot{transition:none!important}}
+
+/* Stage 1 polish: keep the slide counter clear of the slider controls. */
+.slide-index{top:30px;right:max(24px,calc((100% - 1160px)/2));bottom:auto;left:auto}
+@media(max-width:600px){.slide-index{top:20px;right:18px;bottom:auto;left:auto}}
