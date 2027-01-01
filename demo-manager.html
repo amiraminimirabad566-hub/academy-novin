@@ -127,7 +127,21 @@ body.demo-locked .demo-shell,body.demo-locked .toast{display:none!important}
 <div class="toast" id="toast" role="status"></div>
 <script>
 (function(){
- const api=(window.ACADEMY_ADMIN_URL||"").replace(/\\/$/,"");\n const courseLink=document.getElementById("courseImageAdminLink");\n const galleryLink=document.getElementById("galleryImageAdminLink");\n if(api){courseLink.href=api+"/admin/academy_core/course/";galleryLink.href=api+"/admin/academy_core/galleryimage/";}\n else{[courseLink,galleryLink].forEach(a=>{a.removeAttribute("href");a.setAttribute("aria-disabled","true");a.classList.add("ghost");a.textContent="پس از اتصال سرور فعال می‌شود";});}\n const data={courses:["کلاس‌های تقویتی","آموزش کامپیوتر","آموزش ابتدایی زبان","هوش مصنوعی"],classes:[{name:"ریاضی پایه",category:"کلاس‌های تقویتی"},{name:"مهارت‌های پایه کامپیوتر",category:"آموزش کامپیوتر"},{name:"زبان انگلیسی مقدماتی",category:"آموزش ابتدایی زبان"}],news:[{title:"اطلاعیه نمونه آکادمی",body:"این متن صرفاً برای نمایش نحوه انتشار اطلاعیه در پنل آزمایشی است."},{title:"به‌روزرسانی دوره‌ها",body:"جزئیات کلاس‌ها در نسخه واقعی پس از تأیید مدیر منتشر می‌شود."}]};
+ const api=(window.ACADEMY_ADMIN_URL||"").replace(/\/$/,"");
+ const courseLink=document.getElementById("courseImageAdminLink");
+ const galleryLink=document.getElementById("galleryImageAdminLink");
+ if(api){
+  courseLink.href=api+"/admin/academy_core/course/";
+  galleryLink.href=api+"/admin/academy_core/galleryimage/";
+ }else{
+  [courseLink,galleryLink].forEach(a=>{
+   a.removeAttribute("href");
+   a.setAttribute("aria-disabled","true");
+   a.classList.add("ghost");
+   a.textContent="پس از اتصال سرور فعال می‌شود";
+  });
+ }
+ const data={courses:["کلاس‌های تقویتی","آموزش کامپیوتر","آموزش ابتدایی زبان","هوش مصنوعی"],classes:[{name:"ریاضی پایه",category:"کلاس‌های تقویتی"},{name:"مهارت‌های پایه کامپیوتر",category:"آموزش کامپیوتر"},{name:"زبان انگلیسی مقدماتی",category:"آموزش ابتدایی زبان"}],news:[{title:"اطلاعیه نمونه آکادمی",body:"این متن صرفاً برای نمایش نحوه انتشار اطلاعیه در پنل آزمایشی است."},{title:"به‌روزرسانی دوره‌ها",body:"جزئیات کلاس‌ها در نسخه واقعی پس از تأیید مدیر منتشر می‌شود."}]};
  const $=id=>document.getElementById(id);
  function toast(s){const t=$("toast");t.textContent=s;t.style.display="block";setTimeout(()=>t.style.display="none",2200)}
  function render(){
