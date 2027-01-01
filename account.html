@@ -39,8 +39,11 @@
           <input id="guardianAccountPhone" name="phone" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" placeholder="مثلاً 09..." required>
           <label for="guardianEmail">ایمیل</label>
           <input id="guardianEmail" name="email" type="email" maxlength="254" autocomplete="email" required>
-          <label for="guardianPassword">رمز عبور</label>
-          <input id="guardianPassword" name="password" type="password" minlength="8" autocomplete="new-password" required>
+          <label for="guardianPassword">رمز عبور (حداقل ۸ نویسه)</label>
+          <input id="guardianPassword" name="password" type="password" minlength="8" autocomplete="new-password" aria-describedby="passwordHelp" required>
+          <small id="passwordHelp" class="account-field-help">رمز عبور قوی انتخاب کنید و آن را در اختیار دیگران قرار ندهید.</small>
+          <label for="guardianPasswordConfirm">تکرار رمز عبور</label>
+          <input id="guardianPasswordConfirm" name="password_confirm" type="password" minlength="8" autocomplete="new-password" required>
           <label class="account-consent"><input name="guardian_consent" type="checkbox" required><span>من والد یا سرپرست هستم و با ایجاد این حساب و پیگیری درخواست‌های آموزشی موافقم.</span></label>
           <button class="btn btn-primary" type="submit">ساخت حساب</button>
         </form>
