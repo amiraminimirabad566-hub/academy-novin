@@ -87,6 +87,25 @@ async function authenticatedGuardian(request, db) {
     "JOIN guardians g ON g.id=s.guardian_id WHERE s.token_hash=? AND s.expires_at>?"
   ).bind(await sha256(token), new Date().toISOString()).first();
 }
+
+async function createAdminSession(db, adminId) {
+  const token = randomToken();
+  const expires = new Date(Date.now() + SESSION_DAYS * 86400000).toISOString();
+  await db.prepare("INSERT INTO admin_sessions(token_hash,admin_id,expires_at,created_at) VALUES(?,?,?,?)")
+    .bind(await sha256(token), adminId, expires, new Date().toISOString()).run();
+  return token;
+}
+async function authenticatedAdmin(request, db) {
+  const header = request.headers.get("Authorization") || "";
+  if (!header.startsWith("Bearer ")) return null;
+  const token = header.slice(7).trim();
+  if (token.length < 30 || token.length > 200) return null;
+  return await db.prepare(
+    "SELECT a.id,a.full_name,a.email,a.role FROM admin_sessions s " +
+    "JOIN admin_users a ON a.id=s.admin_id WHERE s.token_hash=? AND s.expires_at>? AND a.is_active=1"
+  ).bind(await sha256(token), new Date().toISOString()).first();
+}
+
 function accountShape(guardian) {
   return { full_name: guardian.full_name, email: guardian.email, phone: guardian.phone };
 }
@@ -228,6 +247,85 @@ async function handle(request, env) {
       return response({ ok: true, message: "درخواست شما ثبت شد." }, 201, origin);
     }
   }
+
+  if (request.method === "POST" && path === "/api/admin/setup") {
+    if (!env.ADMIN_SETUP_KEY) return fail("راه‌اندازی اولیه مدیران هنوز توسط مسئول سامانه فعال نشده است.", 503, origin);
+    const supplied = request.headers.get("X-Admin-Setup-Key") || "";
+    if (!constantTimeEqual(supplied, env.ADMIN_SETUP_KEY)) return fail("کلید راه‌اندازی معتبر نیست.", 403, origin);
+    const count = await env.DB.prepare("SELECT COUNT(*) AS total FROM admin_users").first();
+    if (count && count.total > 0) return fail("راه‌اندازی اولیه قبلاً انجام شده است.", 409, origin);
+    let data;
+    try { data = await readBody(request); } catch (_) { return fail("اطلاعات ارسالی معتبر نیست.", 400, origin); }
+    if (!Array.isArray(data.managers) || data.managers.length !== 3) return fail("برای راه‌اندازی باید دقیقاً سه مدیر معرفی شوند.", 400, origin);
+    const seen = new Set();
+    for (const manager of data.managers) {
+      const name = String(manager.full_name || "").trim();
+      const email = String(manager.email || "").trim().toLowerCase();
+      const password = String(manager.password || "");
+      if (name.length < 2 || name.length > 100 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254)
+        return fail("نام یا ایمیل یکی از مدیران معتبر نیست.", 400, origin);
+      if (password.length < 12 || password.length > 128) return fail("رمز هر مدیر باید دست‌کم ۱۲ نویسه باشد.", 400, origin);
+      if (seen.has(email)) return fail("ایمیل مدیران باید متفاوت باشد.", 400, origin);
+      seen.add(email);
+    }
+    const now = new Date().toISOString();
+    for (const manager of data.managers) {
+      const salt = bytesToBase64(crypto.getRandomValues(new Uint8Array(16)));
+      const digest = await passwordDigest(String(manager.password), salt);
+      await env.DB.prepare("INSERT INTO admin_users(full_name,email,password_salt,password_hash,role,is_active,created_at) VALUES(?,?,?,?, 'manager',1,?)")
+        .bind(String(manager.full_name).trim(), String(manager.email).trim().toLowerCase(), salt, digest, now).run();
+    }
+    return response({ok:true,message:"سه حساب مدیر با موفقیت ساخته شد. کلید راه‌اندازی دیگر قابل استفاده نیست."},201,origin);
+  }
+
+  if (request.method === "POST" && path === "/api/admin/login") {
+    const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+    if (!await rateLimit(env.DB, "admin-login:" + ip, 8, 3600)) return fail("تعداد تلاش‌های ورود مدیران زیاد است. کمی بعد دوباره تلاش کنید.",429,origin);
+    let data;
+    try { data = await readBody(request); } catch (_) { return fail("اطلاعات ارسالی معتبر نیست.",400,origin); }
+    const email = String(data.email || "").trim().toLowerCase();
+    const password = String(data.password || "");
+    const admin = await env.DB.prepare("SELECT * FROM admin_users WHERE email=? COLLATE NOCASE AND is_active=1").bind(email).first();
+    if (!admin) return fail("ایمیل یا رمز عبور مدیر درست نیست.",401,origin);
+    const digest = await passwordDigest(password,admin.password_salt);
+    if (!constantTimeEqual(digest,admin.password_hash)) return fail("ایمیل یا رمز عبور مدیر درست نیست.",401,origin);
+    const token = await createAdminSession(env.DB,admin.id);
+    await env.DB.prepare("UPDATE admin_users SET last_login_at=? WHERE id=?").bind(new Date().toISOString(),admin.id).run();
+    return response({ok:true,token,admin:{id:admin.id,full_name:admin.full_name,email:admin.email,role:admin.role}},200,origin);
+  }
+
+  if (path.startsWith("/api/admin/")) {
+    const admin = await authenticatedAdmin(request,env.DB);
+    if (!admin) return fail("برای ورود به پنل مدیریت، ابتدا وارد شوید.",401,origin);
+    if (request.method === "GET" && path === "/api/admin/me")
+      return response({ok:true,admin:{id:admin.id,full_name:admin.full_name,email:admin.email,role:admin.role}},200,origin);
+    if (request.method === "POST" && path === "/api/admin/logout") {
+      const token = (request.headers.get("Authorization") || "").slice(7).trim();
+      await env.DB.prepare("DELETE FROM admin_sessions WHERE token_hash=?").bind(await sha256(token)).run();
+      return response({ok:true},200,origin);
+    }
+    if (request.method === "GET" && path === "/api/admin/enrollments") {
+      const rows = await env.DB.prepare(
+        "SELECT e.id,e.learner_first_name,e.note,e.status,e.created_at,g.full_name AS guardian_name,g.phone,g.email,c.title AS course,COALESCE(o.title,'') AS offering " +
+        "FROM enrollments e JOIN guardians g ON g.id=e.guardian_id JOIN courses c ON c.id=e.course_id LEFT JOIN offerings o ON o.id=e.offering_id ORDER BY e.created_at DESC LIMIT 200"
+      ).all();
+      return response({ok:true,results:rows.results||[]},200,origin);
+    }
+    if (request.method === "POST" && path === "/api/admin/enrollments/status") {
+      let data;
+      try { data = await readBody(request); } catch (_) { return fail("اطلاعات ارسالی معتبر نیست.",400,origin); }
+      const id = Number(data.id);
+      const status = String(data.status || "");
+      if (!Number.isInteger(id) || id < 1 || !["new","contacted","accepted","rejected"].includes(status))
+        return fail("وضعیت یا شناسه درخواست معتبر نیست.",400,origin);
+      const changed = await env.DB.prepare("UPDATE enrollments SET status=? WHERE id=?").bind(status,id).run();
+      if (!changed.meta || changed.meta.changes !== 1) return fail("درخواست موردنظر پیدا نشد.",404,origin);
+      await env.DB.prepare("INSERT INTO admin_audit(admin_id,action,target_type,target_id,details,created_at) VALUES(?,?,?,?,?,?)")
+        .bind(admin.id,"enrollment_status","enrollment",id,status,new Date().toISOString()).run();
+      return response({ok:true,message:"وضعیت درخواست ذخیره شد."},200,origin);
+    }
+  }
+
   return fail("مسیر درخواستی پیدا نشد.", 404, origin);
 }
 
