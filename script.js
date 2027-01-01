@@ -117,3 +117,14 @@ if (contactForm && formNotice) {
     }
   });
 }
+
+/* Stage 2: preselect the matching course when a visitor asks for its details. */
+document.querySelectorAll("[data-course-select]").forEach((link) => {
+  link.addEventListener("click", () => {
+    const courseSelect = document.getElementById("visitorCourse");
+    if (courseSelect) {
+      courseSelect.value = link.dataset.courseSelect || "";
+      courseSelect.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+  });
+});
