@@ -1,7 +1,7 @@
 from django import forms
 from django.contrib import admin
 from django.utils.html import format_html
-from .models import Announcement, Course, CourseOffering, Enrollment
+from .models import Announcement, Course, CourseOffering, Enrollment, GalleryImage
 
 admin.site.site_header = "پنل مدیریت آکادمی نوین"
 admin.site.site_title = "مدیریت آکادمی نوین"
@@ -96,3 +96,53 @@ class AnnouncementAdmin(admin.ModelAdmin):
     list_filter = ("is_published", "publish_at")
     search_fields = ("title", "body")
     list_editable = ("is_published",)
+
+
+class GalleryImageAdminForm(forms.ModelForm):
+    class Meta:
+        model = GalleryImage
+        fields = "__all__"
+
+    def clean_image(self):
+        image = self.cleaned_data.get("image")
+        if image and image.size > 5 * 1024 * 1024:
+            raise forms.ValidationError("حجم تصویر نباید بیشتر از ۵ مگابایت باشد.")
+        return image
+
+
+@admin.register(GalleryImage)
+class GalleryImageAdmin(admin.ModelAdmin):
+    form = GalleryImageAdminForm
+    list_display = ("title", "is_published", "sort_order", "created_at")
+    list_editable = ("is_published", "sort_order")
+    search_fields = ("title", "caption")
+    readonly_fields = ("image_preview", "created_at")
+    fieldsets = (
+        ("اطلاعات تصویر", {"fields": ("title", "caption", "image", "image_preview")}),
+        ("انتشار", {"fields": ("is_published", "sort_order", "created_at")}),
+    )
+
+    @admin.display(description="پیش‌نمایش تصویر")
+    def image_preview(self, obj):
+        if not obj or not obj.image:
+            return "هنوز تصویری بارگذاری نشده است."
+        return format_html(
+            '<img src="{}" alt="پیش‌نمایش" style="max-width:260px;max-height:170px;object-fit:contain;border:1px solid #ddd;border-radius:8px;padding:4px">',
+            obj.image.url,
+        )
+
+    def save_model(self, request, obj, form, change):
+        old_image = None
+        if change:
+            old = GalleryImage.objects.filter(pk=obj.pk).only("image").first()
+            if old and old.image and (not obj.image or old.image.name != obj.image.name):
+                old_image = old.image
+        super().save_model(request, obj, form, change)
+        if old_image:
+            old_image.delete(save=False)
+
+    def delete_model(self, request, obj):
+        old_image = obj.image
+        super().delete_model(request, obj)
+        if old_image:
+            old_image.delete(save=False)
