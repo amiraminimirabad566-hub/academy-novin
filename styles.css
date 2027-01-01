@@ -274,3 +274,113 @@
 .map-frame iframe{width:100%;height:100%;border:0}
 @media(max-width:850px){.teacher-grid,.active-class-grid,.review-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.location-grid{grid-template-columns:1fr}.map-frame{height:300px}}
 @media(max-width:560px){.teacher-grid,.active-class-grid,.review-grid,.public-form{grid-template-columns:1fr}.public-form .wide{grid-column:auto}.active-class-card dl{grid-template-columns:1fr 1fr}.manager-login-inline{align-items:flex-start;flex-direction:column}.location-grid h2{font-size:24px}}
+
+
+/* Review form layout: explicit labels and predictable field spacing */
+.review-form-panel #reviewForm.review-form{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  align-items:start;
+  gap:20px 18px;
+  width:100%;
+  margin:24px 0 0;
+}
+.review-form-panel #reviewForm.review-form>label{
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  justify-content:flex-start;
+  gap:9px;
+  min-width:0;
+  margin:0;
+  color:#354663;
+  font-size:13px;
+  font-weight:700;
+  line-height:1.8;
+}
+.review-form-panel #reviewForm.review-form>label>span{
+  display:block;
+  width:100%;
+  margin:0;
+}
+.review-form-panel #reviewForm.review-form>label>span small{
+  color:#8a96aa;
+  font-size:11px;
+  font-weight:400;
+}
+.review-form-panel #reviewForm.review-form input:not([type="checkbox"]),
+.review-form-panel #reviewForm.review-form select,
+.review-form-panel #reviewForm.review-form textarea{
+  display:block;
+  box-sizing:border-box;
+  width:100%;
+  min-width:0;
+  min-height:48px;
+  margin:0;
+  padding:12px 14px;
+  border:1px solid #dce5f1;
+  border-radius:11px;
+  background:#fbfcff;
+  color:#26344d;
+  font:inherit;
+  font-weight:400;
+  font-size:14px;
+  line-height:1.7;
+}
+.review-form-panel #reviewForm.review-form textarea{
+  min-height:125px;
+  resize:vertical;
+}
+.review-form-panel #reviewForm.review-form .review-message-field,
+.review-form-panel #reviewForm.review-form .review-consent,
+.review-form-panel #reviewForm.review-form .review-submit{
+  grid-column:1/-1;
+}
+.review-form-panel #reviewForm.review-form>label.review-consent{
+  display:flex;
+  flex-direction:row;
+  align-items:flex-start;
+  gap:11px;
+  padding:14px 16px;
+  border:1px solid #e4eaf4;
+  border-radius:12px;
+  background:#f8faff;
+  color:#56647d;
+  font-size:12px;
+  font-weight:500;
+  line-height:2;
+}
+.review-form-panel #reviewForm.review-form .review-consent input[type="checkbox"]{
+  display:block;
+  flex:0 0 18px;
+  width:18px;
+  height:18px;
+  min-height:18px;
+  margin:4px 0 0;
+  accent-color:#155eef;
+}
+.review-form-panel #reviewForm.review-form .review-consent span{
+  flex:1;
+}
+.review-form-panel #reviewForm.review-form .review-submit{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:8px;
+}
+.review-form-panel #reviewForm.review-form .review-submit button{
+  min-width:190px;
+  min-height:48px;
+  margin:0;
+}
+.review-form-panel #reviewForm.review-form .form-notice{
+  margin:0;
+}
+@media(max-width:620px){
+  .review-form-panel{padding:19px 16px}
+  .review-form-panel #reviewForm.review-form{grid-template-columns:minmax(0,1fr);gap:16px}
+  .review-form-panel #reviewForm.review-form .review-message-field,
+  .review-form-panel #reviewForm.review-form .review-consent,
+  .review-form-panel #reviewForm.review-form .review-submit{grid-column:1}
+  .review-form-panel #reviewForm.review-form .review-submit button{width:100%}
+}
