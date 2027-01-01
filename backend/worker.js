@@ -136,10 +136,48 @@ async function handle(request, env) {
   }
   if (request.method === "GET" && path === "/api/offerings") {
     const rows = await env.DB.prepare(
-      "SELECT o.id,o.course_id AS category_id,c.title AS category_title,o.title,o.description,o.duration,o.price,o.schedule,o.instructor,o.capacity " +
+      "SELECT o.id,o.course_id AS category_id,c.title AS category_title,o.title,o.description,o.duration,o.price,o.schedule,o.instructor,o.capacity," +
+      "(SELECT COUNT(*) FROM enrollments e WHERE e.offering_id=o.id AND e.status='accepted') AS enrolled_count," +
+      "CASE WHEN o.capacity IS NULL THEN NULL ELSE MAX(0,o.capacity-(SELECT COUNT(*) FROM enrollments e WHERE e.offering_id=o.id AND e.status='accepted')) END AS seats_remaining " +
       "FROM offerings o JOIN courses c ON c.id=o.course_id WHERE o.is_active=1 AND c.is_active=1 ORDER BY c.id,o.id"
     ).all();
     return response({ results: rows.results || [] }, 200, origin);
+  }
+  if (request.method === "GET" && path === "/api/instructors") {
+    const rows = await env.DB.prepare("SELECT id,full_name,specialty,bio FROM instructors WHERE is_active=1 ORDER BY id DESC").all();
+    return response({ results: rows.results || [] }, 200, origin);
+  }
+  if (request.method === "GET" && path === "/api/reviews") {
+    const rows = await env.DB.prepare("SELECT id,display_name,relation,course,body,rating,created_at FROM reviews WHERE is_published=1 ORDER BY created_at DESC LIMIT 30").all();
+    return response({ results: rows.results || [] }, 200, origin);
+  }
+  if (request.method === "POST" && path === "/api/reviews") {
+    const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+    if (!await rateLimit(env.DB, "review:" + ip, 3, 3600)) return fail("تعداد ارسال نظر زیاد است. کمی بعد دوباره تلاش کنید.",429,origin);
+    let d; try { d=await readBody(request); } catch (_) { return fail("اطلاعات ارسالی معتبر نیست.",400,origin); }
+    const displayName=String(d.display_name||"").trim().slice(0,60);
+    const relation=String(d.relation||"هنرجو").trim().slice(0,30);
+    const course=String(d.course||"").trim().slice(0,80);
+    const body=String(d.body||"").trim().slice(0,1000);
+    const rating=Number(d.rating||5);
+    if(displayName.length<2||body.length<10||!Number.isInteger(rating)||rating<1||rating>5) return fail("نام نمایشی، متن نظر و امتیاز را درست وارد کنید.",400,origin);
+    const now=new Date().toISOString();
+    const ins=await env.DB.prepare("INSERT INTO reviews(display_name,relation,course,body,rating,is_published,created_at,updated_at) VALUES(?,?,?,?,?,0,?,?)").bind(displayName,relation,course,body,rating,now,now).run();
+    return response({ok:true,id:ins.meta.last_row_id,message:"نظر شما پس از بررسی مدیر آکادمی منتشر خواهد شد."},200,origin);
+  }
+  if (request.method === "POST" && path === "/api/contact-inquiry") {
+    const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+    if (!await rateLimit(env.DB, "inquiry:" + ip, 5, 3600)) return fail("تعداد درخواست‌ها زیاد است. کمی بعد دوباره تلاش کنید.",429,origin);
+    let d; try { d=await readBody(request); } catch (_) { return fail("اطلاعات ارسالی معتبر نیست.",400,origin); }
+    const contactName=String(d.contact_name||"").trim().slice(0,100);
+    const phone=normalizeDigits(d.phone).replace(/[\s()-]/g,"").slice(0,20);
+    const course=String(d.course||"").trim().slice(0,80);
+    const message=String(d.message||"").trim().slice(0,1000);
+    if(contactName.length<2||!/^\+?[0-9]{8,15}$/.test(phone)||message.length<5) return fail("نام، شماره تماس و متن درخواست را درست وارد کنید.",400,origin);
+    if(d.guardian_consent!==true&&d.guardian_consent!=="true"&&d.guardian_consent!=="on") return fail("تأیید والد یا سرپرست برای ارسال درخواست لازم است.",400,origin);
+    const now=new Date().toISOString();
+    const ins=await env.DB.prepare("INSERT INTO contact_inquiries(contact_name,phone,course,message,status,created_at,updated_at) VALUES(?,?,?,?, 'new',?,?)").bind(contactName,phone,course,message,now,now).run();
+    return response({ok:true,id:ins.meta.last_row_id,message:"درخواست شما ثبت شد. مسئولان آکادمی برای پیگیری با شما تماس می‌گیرند."},200,origin);
   }
   if (request.method === "GET" && path === "/api/announcements") {
     const rows=await env.DB.prepare("SELECT id,title,body,created_at FROM announcements WHERE is_published=1 ORDER BY created_at DESC LIMIT 50").all();
@@ -312,7 +350,7 @@ async function handle(request, env) {
       manager: ["students","courses","classes","instructors","attendance","payments","announcements","gallery","messages","reports","audit"],
       academic: ["students","courses","classes","instructors","attendance","reports"],
       finance: ["payments","reports","students"],
-      content: ["announcements","gallery","messages"]
+      content: ["announcements","gallery","messages","reviews"]
     };
     const canManage = (area) => (roleRules[role] || []).includes("*") || (roleRules[role] || []).includes(area);
     const entityConfig = {
@@ -321,12 +359,13 @@ async function handle(request, env) {
       classes: {table:"offerings",area:"classes",fields:["course_id","title","description","duration","price","schedule","instructor","capacity","is_active"],required:["course_id","title"]},
       instructors: {table:"instructors",area:"instructors",fields:["full_name","phone","email","specialty","bio","is_active"],required:["full_name"]},
       announcements: {table:"announcements",area:"announcements",fields:["title","body","is_published"],required:["title","body"]},
-      gallery: {table:"gallery_items",area:"gallery",fields:["title","description","image_url","sort_order","is_published"],required:["title","image_url"]}
+      gallery: {table:"gallery_items",area:"gallery",fields:["title","description","image_url","sort_order","is_published"],required:["title","image_url"]},
+      reviews: {table:"reviews",area:"reviews",fields:["display_name","relation","course","body","rating","is_published"],required:["display_name","body"]}
     };
     if (request.method === "GET" && path === "/api/admin/data") {
       const entity = url.searchParams.get("entity") || "";
       if (entity === "admins" && role !== "superadmin") return fail("فقط مدیر ارشد به مدیریت حساب‌ها دسترسی دارد.",403,origin);
-      const area = entity === "admins" ? "admins" : entity === "audit" ? "audit" : entity === "messages" ? "messages" : (entity === "guardians" || entity === "enrollments") ? "students" : entity;
+      const area = entity === "admins" ? "admins" : entity === "audit" ? "audit" : (entity === "messages" || entity === "inquiries") ? "messages" : entity === "reviews" ? "reviews" : (entity === "guardians" || entity === "enrollments") ? "students" : entity;
       if (entity === "guardians" ? !(canManage("students") || canManage("payments") || canManage("messages")) : (!canManage(area) && !(entity === "audit" && role === "superadmin"))) return fail("سطح دسترسی شما برای این بخش کافی نیست.",403,origin);
       let rows;
       if (entity === "students") rows = await env.DB.prepare("SELECT s.*,g.full_name AS guardian_name,g.phone AS guardian_phone FROM students s LEFT JOIN guardians g ON g.id=s.guardian_id ORDER BY s.created_at DESC LIMIT 500").all();
@@ -337,6 +376,8 @@ async function handle(request, env) {
       else if (entity === "payments") rows = await env.DB.prepare("SELECT p.*,g.full_name AS guardian_name,g.phone AS guardian_phone FROM payments p JOIN guardians g ON g.id=p.guardian_id ORDER BY p.paid_at DESC LIMIT 1000").all();
       else if (entity === "announcements") rows = await env.DB.prepare("SELECT * FROM announcements ORDER BY created_at DESC").all();
       else if (entity === "gallery") rows = await env.DB.prepare("SELECT * FROM gallery_items ORDER BY sort_order,id DESC").all();
+      else if (entity === "reviews") rows = await env.DB.prepare("SELECT * FROM reviews ORDER BY created_at DESC LIMIT 500").all();
+      else if (entity === "inquiries") rows = await env.DB.prepare("SELECT id,contact_name,phone,course,message,status,created_at FROM contact_inquiries ORDER BY created_at DESC LIMIT 500").all();
       else if (entity === "admins" && role === "superadmin") rows = await env.DB.prepare("SELECT id,full_name,email,role,is_active,created_at,last_login_at FROM admin_users ORDER BY id").all();
       else if (entity === "audit" && role === "superadmin") rows = await env.DB.prepare("SELECT a.*,u.full_name AS admin_name FROM admin_audit a LEFT JOIN admin_users u ON u.id=a.admin_id ORDER BY a.created_at DESC LIMIT 500").all();
       else if (entity === "messages") rows = await env.DB.prepare("SELECT n.*,g.full_name AS guardian_name,g.phone FROM guardian_notifications n JOIN guardians g ON g.id=n.guardian_id ORDER BY n.created_at DESC LIMIT 500").all();
@@ -357,7 +398,7 @@ async function handle(request, env) {
       const clean=fields.map(k=>{
         let v=values[k];
         if (["is_active","is_published"].includes(k)) v=(v===true||v===1||v==="1"||v==="true")?1:0;
-        if (["guardian_id","course_id","capacity","sort_order"].includes(k)) v=(v===""||v===null)?(k==="sort_order"?0:null):Number(v);
+        if (["guardian_id","course_id","capacity","sort_order","rating"].includes(k)) v=(v===""||v===null)?(k==="sort_order"?0:null):Number(v);
         if (typeof v==="string") v=v.trim();
         return v;
       });
@@ -391,9 +432,19 @@ async function handle(request, env) {
       else if (entity==="instructors") await env.DB.prepare("UPDATE instructors SET is_active=0,updated_at=? WHERE id=?").bind(new Date().toISOString(),id).run();
       else if (entity==="announcements") await env.DB.prepare("UPDATE announcements SET is_published=0,updated_at=? WHERE id=?").bind(new Date().toISOString(),id).run();
       else if (entity==="gallery") await env.DB.prepare("DELETE FROM gallery_items WHERE id=?").bind(id).run();
+      else if (entity==="reviews") await env.DB.prepare("UPDATE reviews SET is_published=0,updated_at=? WHERE id=?").bind(new Date().toISOString(),id).run();
       await env.DB.prepare("INSERT INTO admin_audit(admin_id,action,target_type,target_id,details,created_at) VALUES(?,?,?,?,?,?)")
         .bind(admin.id,"archive_or_delete",entity,id,"",new Date().toISOString()).run();
       return response({ok:true,message:"عملیات انجام شد."},200,origin);
+    }
+    if (request.method === "POST" && path === "/api/admin/inquiry-status") {
+      if (!canManage("messages")) return fail("دسترسی مشاهده درخواست‌ها ندارید.",403,origin);
+      let d; try { d=await readBody(request); } catch (_) { return fail("اطلاعات نامعتبر است.",400,origin); }
+      const id=Number(d.id), status=String(d.status||"");
+      if(!Number.isInteger(id)||id<1||!["new","contacted","closed"].includes(status)) return fail("وضعیت درخواست معتبر نیست.",400,origin);
+      await env.DB.prepare("UPDATE contact_inquiries SET status=?,updated_at=? WHERE id=?").bind(status,new Date().toISOString(),id).run();
+      await env.DB.prepare("INSERT INTO admin_audit(admin_id,action,target_type,target_id,details,created_at) VALUES(?,?,?,?,?,?)").bind(admin.id,"status_update","contact_inquiry",id,status,new Date().toISOString()).run();
+      return response({ok:true},200,origin);
     }
     if (request.method === "POST" && path === "/api/admin/attendance") {
       if (!canManage("attendance")) return fail("دسترسی ثبت حضور و غیاب ندارید.",403,origin);
@@ -503,7 +554,7 @@ async function handle(request, env) {
     }
     if (request.method === "GET" && path === "/api/admin/backup") {
       if (role!=="superadmin") return fail("فقط مدیر ارشد اجازه تهیه نسخه پشتیبان دارد.",403,origin);
-      const names=["guardians","courses","offerings","enrollments","admin_audit","announcements","gallery_items","instructors","students","attendance","payments","guardian_notifications"];
+      const names=["guardians","courses","offerings","enrollments","admin_audit","announcements","gallery_items","instructors","students","attendance","payments","guardian_notifications","reviews","contact_inquiries"];
       const backup={format:"novin-academy-backup",version:1,created_at:new Date().toISOString(),tables:{}};
       for (const name of names) { const result=await env.DB.prepare("SELECT * FROM "+name).all(); backup.tables[name]=result.results||[]; }
       await env.DB.prepare("INSERT INTO admin_audit(admin_id,action,target_type,details,created_at) VALUES(?,?,?,?,?)").bind(admin.id,"backup_export","database","JSON backup",new Date().toISOString()).run();
