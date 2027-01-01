@@ -186,3 +186,45 @@ if (courseFilterButtons.length && courseCards.length) {
     });
   });
 }
+
+
+/* Load published gallery photos uploaded by an administrator. */
+const galleryGrid = document.getElementById("galleryGrid");
+if (galleryGrid && API_BASE_URL) {
+  fetch(`${API_BASE_URL}/api/gallery/`)
+    .then((response) => {
+      if (!response.ok) throw new Error("gallery request failed");
+      return response.json();
+    })
+    .then(({ results }) => {
+      if (!Array.isArray(results) || !results.length) return;
+      galleryGrid.replaceChildren();
+      results.forEach((photo) => {
+        const link = document.createElement("a");
+        link.className = "gallery-item";
+        link.href = photo.image_url;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        const image = document.createElement("img");
+        image.src = photo.image_url;
+        image.alt = photo.title || "تصویر گالری آکادمی";
+        image.loading = "lazy";
+        image.decoding = "async";
+        const caption = document.createElement("span");
+        caption.className = "gallery-caption";
+        const title = document.createElement("strong");
+        title.textContent = photo.title || "تصویر آکادمی";
+        caption.append(title);
+        if (photo.caption) {
+          const detail = document.createElement("small");
+          detail.textContent = photo.caption;
+          caption.append(detail);
+        }
+        link.append(image, caption);
+        galleryGrid.append(link);
+      });
+    })
+    .catch(() => {
+      /* Keep local fallback gallery images if the API is unavailable. */
+    });
+}
