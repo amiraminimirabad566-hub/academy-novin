@@ -39,6 +39,31 @@ document.addEventListener("keydown", (event) => {
   }
 });
 
+
+/* Load manager-uploaded course images when the live API is connected. */
+if (API_BASE_URL) {
+  fetch(`${API_BASE_URL}/api/courses/`)
+    .then((response) => {
+      if (!response.ok) throw new Error("course image request failed");
+      return response.json();
+    })
+    .then(({ results }) => {
+      (results || []).forEach((course) => {
+        if (!course.image_url) return;
+        const offeringList = document.querySelector(`.offering-list[data-category-id="${course.id}"]`);
+        const card = offeringList && offeringList.closest(".course-card");
+        const image = card && card.querySelector(".course-card-media img");
+        if (image) {
+          image.src = course.image_url;
+          image.alt = `تصویر ${course.title}`;
+        }
+      });
+    })
+    .catch(() => {
+      /* Keep the built-in local course illustrations if the API is unavailable. */
+    });
+}
+
 if (announcementList && API_BASE_URL) {
   fetch(`${API_BASE_URL}/api/announcements/`)
     .then((response) => {
