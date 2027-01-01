@@ -326,8 +326,8 @@ async function handle(request, env) {
     if (request.method === "GET" && path === "/api/admin/data") {
       const entity = url.searchParams.get("entity") || "";
       if (entity === "admins" && role !== "superadmin") return fail("فقط مدیر ارشد به مدیریت حساب‌ها دسترسی دارد.",403,origin);
-      const area = entity === "admins" ? "admins" : entity === "audit" ? "audit" : entity === "messages" ? "messages" : entity;
-      if (!canManage(area) && !(entity === "audit" && role === "superadmin")) return fail("سطح دسترسی شما برای این بخش کافی نیست.",403,origin);
+      const area = entity === "admins" ? "admins" : entity === "audit" ? "audit" : entity === "messages" ? "messages" : entity === "guardians" ? "students" : entity;
+      if (entity === "guardians" ? !(canManage("students") || canManage("payments") || canManage("messages")) : (!canManage(area) && !(entity === "audit" && role === "superadmin"))) return fail("سطح دسترسی شما برای این بخش کافی نیست.",403,origin);
       let rows;
       if (entity === "students") rows = await env.DB.prepare("SELECT s.*,g.full_name AS guardian_name,g.phone AS guardian_phone FROM students s LEFT JOIN guardians g ON g.id=s.guardian_id ORDER BY s.created_at DESC LIMIT 500").all();
       else if (entity === "courses") rows = await env.DB.prepare("SELECT * FROM courses ORDER BY id DESC").all();
@@ -525,6 +525,7 @@ async function handle(request, env) {
       return response({ok:true},200,origin);
     }
     if (request.method === "GET" && path === "/api/admin/enrollments") {
+      if (!canManage("students")) return fail("دسترسی مشاهده ثبت‌نام‌ها ندارید.",403,origin);
       const rows = await env.DB.prepare(
         "SELECT e.id,e.learner_first_name,e.note,e.status,e.created_at,g.full_name AS guardian_name,g.phone,g.email,c.title AS course,COALESCE(o.title,'') AS offering " +
         "FROM enrollments e JOIN guardians g ON g.id=e.guardian_id JOIN courses c ON c.id=e.course_id LEFT JOIN offerings o ON o.id=e.offering_id ORDER BY e.created_at DESC LIMIT 200"
@@ -532,6 +533,7 @@ async function handle(request, env) {
       return response({ok:true,results:rows.results||[]},200,origin);
     }
     if (request.method === "POST" && path === "/api/admin/enrollments/status") {
+      if (!canManage("students")) return fail("دسترسی تغییر وضعیت ثبت‌نام‌ها ندارید.",403,origin);
       let data;
       try { data = await readBody(request); } catch (_) { return fail("اطلاعات ارسالی معتبر نیست.",400,origin); }
       const id = Number(data.id);
