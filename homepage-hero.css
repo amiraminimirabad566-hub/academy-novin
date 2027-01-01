@@ -17,3 +17,6 @@
 /* Stage 1 polish: keep the slide counter clear of the slider controls. */
 .slide-index{top:30px;right:max(24px,calc((100% - 1160px)/2));bottom:auto;left:auto}
 @media(max-width:600px){.slide-index{top:20px;right:18px;bottom:auto;left:auto}}
+/* Keep the hero tagline separate from the slide counter. */
+.slider-caption{position:absolute;top:30px;left:max(24px,calc((100% - 1160px)/2));right:auto;margin:0;z-index:5;text-shadow:0 1px 8px #07122b99}
+@media(max-width:600px){.slider-caption{top:20px;left:18px;font-size:10px}}
