@@ -117,3 +117,31 @@
 @media(max-width:900px){.announcement-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:680px){.announcement-list{grid-template-columns:1fr;gap:13px}.announcement-card{padding:19px}.announcement-card h3{font-size:14px}}
 @media(prefers-reduced-motion:reduce){.announcement-details summary span{transition:none!important}}
+
+
+/* Homepage free-learning feature card and dedicated lesson page */
+.free-lessons-preview{background:#f7f9fd}
+.free-preview-card{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:24px;padding:30px 34px;background:#fff;border:1px solid #e5ecf8;border-radius:22px;box-shadow:0 12px 32px rgba(25,55,110,.05)}
+.free-preview-icon{display:grid;place-items:center;width:68px;height:68px;border-radius:20px;background:linear-gradient(145deg,#eaf1ff,#f4f7ff);color:#155eef;font-size:32px}
+.free-preview-kicker{font-size:10px;font-weight:800;color:#155eef}
+.free-preview-copy h2{font-size:22px;line-height:1.8;color:#172849;margin:5px 0}
+.free-preview-copy p{font-size:12px;line-height:2.2;color:#78849a;margin:0;max-width:680px}
+.free-preview-button{display:inline-flex;align-items:center;justify-content:center;gap:15px;white-space:nowrap;padding:13px 18px;border-radius:12px;background:#155eef;color:#fff;font-size:11px;font-weight:800;box-shadow:0 8px 18px #155eef24}
+.free-preview-button:hover{background:#104bc6}
+.free-preview-button span{font-size:17px}
+.free-page-intro{padding:65px 0 28px;background:linear-gradient(135deg,#f2f6ff,#fff)}
+.free-page-intro h1{font-size:36px;line-height:1.7;color:#172849;margin:13px 0 5px}
+.free-page-intro h1 span{color:#155eef}
+.free-page-intro p{max-width:680px;font-size:13px;line-height:2.2;color:#78849a;margin:0 0 14px}
+.free-page-nav{display:flex;align-items:center;gap:22px}
+.free-page-nav a{font-size:11px;color:#53627c}
+.free-page-intro+.free-lessons{padding-top:35px}
+@media(max-width:760px){.free-preview-card{grid-template-columns:auto 1fr;gap:15px;padding:22px}.free-preview-icon{width:54px;height:54px;font-size:25px}.free-preview-copy h2{font-size:18px}.free-preview-copy p{font-size:11px}.free-preview-button{grid-column:1/-1;width:100%}.free-page-intro{padding:48px 0 20px}.free-page-intro h1{font-size:27px}.free-page-nav{display:none}}
+/* Improve Persian announcement typography and prevent cramped word wrapping. */
+.announcement-card,.announcement-card h3,.announcement-card p,.announcement-details>div,.announcement-details summary{font-family:"Vazirmatn",Tahoma,sans-serif;letter-spacing:normal;word-spacing:.08em}
+.announcement-card h3{line-height:2.05;overflow-wrap:break-word;word-break:normal;text-align:right}
+.announcement-card>p{line-height:2.45;overflow-wrap:break-word;word-break:normal;text-align:justify;text-justify:inter-word;white-space:normal}
+.announcement-details>div{line-height:2.45;overflow-wrap:break-word;word-break:normal;text-align:justify;text-justify:inter-word}
+.announcement-card{gap:2px}
+.announcement-meta{margin-bottom:5px}
+@media(max-width:680px){.announcement-card>p,.announcement-details>div{line-height:2.5;text-align:right}.announcement-card h3{line-height:2.1}}
