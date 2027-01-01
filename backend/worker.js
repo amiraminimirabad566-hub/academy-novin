@@ -341,6 +341,7 @@ async function handle(request, env) {
       else if (entity === "audit" && role === "superadmin") rows = await env.DB.prepare("SELECT a.*,u.full_name AS admin_name FROM admin_audit a LEFT JOIN admin_users u ON u.id=a.admin_id ORDER BY a.created_at DESC LIMIT 500").all();
       else if (entity === "messages") rows = await env.DB.prepare("SELECT n.*,g.full_name AS guardian_name,g.phone FROM guardian_notifications n JOIN guardians g ON g.id=n.guardian_id ORDER BY n.created_at DESC LIMIT 500").all();
       else if (entity === "guardians") rows = await env.DB.prepare("SELECT id,full_name,phone,email FROM guardians ORDER BY full_name LIMIT 1000").all();
+      else if (entity === "enrollments") rows = await env.DB.prepare("SELECT e.id,e.guardian_id,e.learner_first_name,e.status,c.title AS course,COALESCE(o.title,'') AS offering FROM enrollments e JOIN courses c ON c.id=e.course_id LEFT JOIN offerings o ON o.id=e.offering_id ORDER BY e.created_at DESC LIMIT 1000").all();
       else return fail("بخش درخواستی معتبر نیست.",400,origin);
       return response({ok:true,results:rows.results||[]},200,origin);
     }
@@ -410,8 +411,10 @@ async function handle(request, env) {
       let d; try { d=await readBody(request); } catch (_) { return fail("اطلاعات نامعتبر است.",400,origin); }
       const guardianId=Number(d.guardian_id), amount=Number(d.amount), paidAt=String(d.paid_at||new Date().toISOString().slice(0,10));
       if (!guardianId||!Number.isSafeInteger(amount)||amount<1||amount>1000000000000) return fail("سرپرست یا مبلغ پرداخت معتبر نیست.",400,origin);
+      const enrollmentId=d.enrollment_id?Number(d.enrollment_id):null;
+      if (enrollmentId) { const enrollment=await env.DB.prepare("SELECT guardian_id FROM enrollments WHERE id=?").bind(enrollmentId).first(); if(!enrollment||enrollment.guardian_id!==guardianId) return fail("درخواست ثبت‌نام با سرپرست انتخاب‌شده مطابقت ندارد.",400,origin); }
       await env.DB.prepare("INSERT INTO payments(enrollment_id,guardian_id,amount,method,reference,paid_at,note,created_by,created_at) VALUES(?,?,?,?,?,?,?,?,?)")
-        .bind(d.enrollment_id?Number(d.enrollment_id):null,guardianId,amount,String(d.method||"cash"),String(d.reference||"").slice(0,100),paidAt,String(d.note||"").slice(0,500),admin.id,new Date().toISOString()).run();
+        .bind(enrollmentId,guardianId,amount,String(d.method||"cash"),String(d.reference||"").slice(0,100),paidAt,String(d.note||"").slice(0,500),admin.id,new Date().toISOString()).run();
       await env.DB.prepare("INSERT INTO admin_audit(admin_id,action,target_type,details,created_at) VALUES(?,?,?,?,?)")
         .bind(admin.id,"payment","payment","ثبت پرداخت "+amount,new Date().toISOString()).run();
       return response({ok:true,message:"پرداخت ثبت شد."},201,origin);
@@ -431,13 +434,15 @@ async function handle(request, env) {
     }
     if (request.method === "GET" && path === "/api/admin/reports") {
       if (!canManage("reports")) return fail("دسترسی گزارش‌ها ندارید.",403,origin);
-      const [enroll,paid,courses,students]=await Promise.all([
+      const [enroll,paid,courses,students,debts]=await Promise.all([
         env.DB.prepare("SELECT status,COUNT(*) AS total FROM enrollments GROUP BY status").all(),
         env.DB.prepare("SELECT COALESCE(SUM(amount),0) AS total,COUNT(*) AS count FROM payments").first(),
         env.DB.prepare("SELECT c.title,COUNT(e.id) AS enrollments FROM courses c LEFT JOIN enrollments e ON e.course_id=c.id GROUP BY c.id ORDER BY enrollments DESC").all(),
-        env.DB.prepare("SELECT COUNT(*) AS total FROM students WHERE is_active=1").first()
+        env.DB.prepare("SELECT COUNT(*) AS total FROM students WHERE is_active=1").first(),
+        env.DB.prepare("SELECT e.id,e.learner_first_name,c.title AS course,COALESCE(o.price,'0') AS price,COALESCE((SELECT SUM(p.amount) FROM payments p WHERE p.enrollment_id=e.id),0) AS paid FROM enrollments e JOIN courses c ON c.id=e.course_id LEFT JOIN offerings o ON o.id=e.offering_id WHERE e.status='accepted'").all()
       ]);
-      return response({ok:true,enrollments:enroll.results||[],payments:paid||{total:0,count:0},courses:courses.results||[],students:students||{total:0}},200,origin);
+      const debtRows=(debts.results||[]).map(x=>{const fee=Number(String(x.price||"0").replace(/[^0-9.]/g,""))||0;return {...x,fee,balance:Math.max(0,fee-Number(x.paid||0))};});
+      return response({ok:true,enrollments:enroll.results||[],payments:paid||{total:0,count:0},courses:courses.results||[],students:students||{total:0},debts:debtRows},200,origin);
     }
     if (request.method === "POST" && path === "/api/admin/admin-users") {
       if (role!=="superadmin") return fail("فقط مدیر ارشد می‌تواند حساب مدیران را مدیریت کند.",403,origin);
