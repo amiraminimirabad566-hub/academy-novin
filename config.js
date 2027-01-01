@@ -1,7 +1,6 @@
-// نشانی API و پنل مدیران در صورت راه‌اندازی backend تنظیم می‌شوند.
-window.ACADEMY_API_URL = "";
+// API ثبت‌نام آکادمی نوین روی Cloudflare Workers
+window.ACADEMY_API_URL = "https://novin-academy-api.amiraminimirabad566.workers.dev";
 window.ACADEMY_ADMIN_URL = "";
 
-// نشانی عمومی endpoint فرم؛ رمز یا کلید محرمانه نیست.
-// والد/سرپرست باید فرم را ایجاد کند، ایمیل مدیر را تعیین کند و «Don't store» را فعال کند.
+// فرم تماس عمومی تا زمان تعیین endpoint رسمی، غیرفعال باقی می‌ماند.
 window.ACADEMY_FORM_ENDPOINT = "";
