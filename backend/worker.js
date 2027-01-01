@@ -340,6 +340,7 @@ async function handle(request, env) {
       else if (entity === "admins" && role === "superadmin") rows = await env.DB.prepare("SELECT id,full_name,email,role,is_active,created_at,last_login_at FROM admin_users ORDER BY id").all();
       else if (entity === "audit" && role === "superadmin") rows = await env.DB.prepare("SELECT a.*,u.full_name AS admin_name FROM admin_audit a LEFT JOIN admin_users u ON u.id=a.admin_id ORDER BY a.created_at DESC LIMIT 500").all();
       else if (entity === "messages") rows = await env.DB.prepare("SELECT n.*,g.full_name AS guardian_name,g.phone FROM guardian_notifications n JOIN guardians g ON g.id=n.guardian_id ORDER BY n.created_at DESC LIMIT 500").all();
+      else if (entity === "guardians") rows = await env.DB.prepare("SELECT id,full_name,phone,email FROM guardians ORDER BY full_name LIMIT 1000").all();
       else return fail("بخش درخواستی معتبر نیست.",400,origin);
       return response({ok:true,results:rows.results||[]},200,origin);
     }
@@ -467,11 +468,6 @@ async function handle(request, env) {
       return response(backup,200,origin);
     }
 
-    if (request.method === "GET" && path === "/api/admin/data" && url.searchParams.get("entity")==="guardians") {
-      if (!canManage("students") && !canManage("payments") && !canManage("messages")) return fail("دسترسی کافی ندارید.",403,origin);
-      const rows=await env.DB.prepare("SELECT id,full_name,phone,email FROM guardians ORDER BY full_name LIMIT 1000").all();
-      return response({ok:true,results:rows.results||[]},200,origin);
-    }
     if (request.method === "GET" && path === "/api/admin/me")
       return response({ok:true,admin:{id:admin.id,full_name:admin.full_name,email:admin.email,role:admin.role}},200,origin);
     if (request.method === "POST" && path === "/api/admin/logout") {
