@@ -1,7 +1,7 @@
 from django import forms
 from django.contrib import admin
 from django.utils.html import format_html
-from .models import Announcement, Course, CourseOffering, Enrollment, GalleryImage
+from .models import Announcement, Course, CourseOffering, Enrollment, GalleryImage, GuardianProfile
 
 admin.site.site_header = "پنل مدیریت آکادمی نوین"
 admin.site.site_title = "مدیریت آکادمی نوین"
@@ -75,6 +75,13 @@ class CourseOfferingAdmin(admin.ModelAdmin):
         ("جزئیات برگزاری", {"fields": ("duration", "price", "schedule", "instructor", "capacity")}),
         ("نمایش در سایت", {"fields": ("is_active", "sort_order")}),
     )
+
+
+@admin.register(GuardianProfile)
+class GuardianProfileAdmin(admin.ModelAdmin):
+    list_display = ("full_name", "phone", "user", "created_at")
+    search_fields = ("full_name", "phone", "user__email")
+    readonly_fields = ("created_at",)
 
 
 @admin.register(Enrollment)
