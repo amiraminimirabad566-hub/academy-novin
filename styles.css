@@ -171,3 +171,15 @@
 .gallery-caption strong{font-size:15px;line-height:2.1;font-weight:800;text-shadow:0 2px 8px rgba(0,0,0,.35)}
 .gallery-caption small{font-size:11px;line-height:2.15;color:#f0f4ff;text-shadow:0 1px 6px rgba(0,0,0,.5)}
 @media(max-width:520px){.gallery-caption{right:13px;left:13px;bottom:12px;gap:6px}.gallery-caption strong{font-size:13px;line-height:2}.gallery-caption small{font-size:10px;line-height:2.1}}
+
+
+/* Gallery caption readability and safe local image links */
+.gallery-item{cursor:zoom-in;text-decoration:none}
+.gallery-caption{padding:10px 12px;border-radius:12px;background:rgba(7,22,48,.48);backdrop-filter:blur(3px);gap:7px}
+.gallery-caption strong{font-size:15px;line-height:2.15;letter-spacing:0;word-spacing:.16em;white-space:normal;overflow-wrap:normal;word-break:normal}
+.gallery-caption small{font-size:11px;line-height:2.2;letter-spacing:0;word-spacing:.14em;white-space:normal;overflow-wrap:normal;word-break:normal}
+@media(max-width:520px){
+ .gallery-caption{right:10px;left:10px;bottom:10px;padding:8px 9px;gap:5px}
+ .gallery-caption strong{font-size:12px;line-height:2.15}
+ .gallery-caption small{font-size:9px;line-height:2.2}
+}
