@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#155eef">
+  <meta name="description" content="ساخت حساب والد یا سرپرست و پیگیری درخواست‌های ثبت‌نام آکادمی نوین">
+  <title>حساب کاربری | آکادمی نوین</title>
+  <link rel="icon" type="image/svg+xml" href="logo.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="container nav-wrap">
+    <a class="brand" href="index.html"><img class="brand-logo" src="logo.svg" alt="لوگوی آکادمی نوین" width="48" height="48"><span><strong>آکادمی نوین</strong><small>یادگیری برای آینده</small></span></a>
+    <a class="nav-cta" href="index.html">بازگشت به سایت <span>←</span></a>
+  </div>
+</header>
+<main class="account-page">
+  <div class="account-shell">
+    <div class="account-heading">
+      <div class="section-kicker">خدمات آموزشی آکادمی نوین <span>08</span></div>
+      <h1>حساب کاربری</h1>
+      <p>والد یا سرپرست می‌تواند حساب بسازد، درخواست ثبت‌نام ارسال کند و وضعیت آن را پیگیری کند.</p>
+    </div>
+    <section class="account-panel" aria-label="ورود یا ساخت حساب">
+      <div id="authView">
+        <div class="account-tabs" role="tablist" aria-label="انتخاب ورود یا ثبت‌نام">
+          <button type="button" id="showRegister" role="tab" aria-selected="true">ساخت حساب والد</button>
+          <button type="button" id="showLogin" role="tab" aria-selected="false">ورود به حساب</button>
+        </div>
+        <form class="account-form" id="registerForm">
+          <label for="guardianFullName">نام و نام خانوادگی والد یا سرپرست</label>
+          <input id="guardianFullName" name="full_name" type="text" maxlength="100" autocomplete="name" required>
+          <label for="guardianAccountPhone">شماره تماس والد یا سرپرست</label>
+          <input id="guardianAccountPhone" name="phone" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" placeholder="مثلاً 09..." required>
+          <label for="guardianEmail">ایمیل</label>
+          <input id="guardianEmail" name="email" type="email" maxlength="254" autocomplete="email" required>
+          <label for="guardianPassword">رمز عبور</label>
+          <input id="guardianPassword" name="password" type="password" minlength="8" autocomplete="new-password" required>
+          <label class="account-consent"><input name="guardian_consent" type="checkbox" required><span>من والد یا سرپرست هستم و با ایجاد این حساب و پیگیری درخواست‌های آموزشی موافقم.</span></label>
+          <button class="btn btn-primary" type="submit">ساخت حساب</button>
+        </form>
+        <form class="account-form" id="loginForm" hidden>
+          <label for="loginEmail">ایمیل</label>
+          <input id="loginEmail" name="email" type="email" autocomplete="username" required>
+          <label for="loginPassword">رمز عبور</label>
+          <input id="loginPassword" name="password" type="password" autocomplete="current-password" required>
+          <button class="btn btn-primary" type="submit">ورود</button>
+        </form>
+        <p class="account-notice">این حساب برای والد یا سرپرست است؛ دانش‌آموز نباید بدون همراهی سرپرست حساب بسازد. رمز عبور را با دیگران به اشتراک نگذارید.</p>
+      </div>
+      <section class="account-view" id="accountView" hidden>
+        <h2 id="welcomeName">حساب شما</h2>
+        <p class="account-meta" id="accountMeta"></p>
+        <form class="account-enroll" id="accountEnrollmentForm">
+          <h3>ارسال درخواست ثبت‌نام</h3>
+          <label for="accountOffering">دوره یا کلاس موردنظر</label>
+          <select id="accountOffering" required><option value="">در حال دریافت فهرست دوره‌ها…</option></select>
+          <label for="accountLearnerName">نام کوچک دانش‌آموز (اختیاری)</label>
+          <input id="accountLearnerName" type="text" maxlength="60" autocomplete="off">
+          <label for="accountNote">توضیح کوتاه (اختیاری)</label>
+          <textarea id="accountNote" rows="3" maxlength="500"></textarea>
+          <label class="account-consent"><input id="accountEnrollmentConsent" type="checkbox" required><span>من والد یا سرپرست هستم و با ارسال این درخواست موافقم.</span></label>
+          <button class="btn btn-primary" type="submit">ارسال درخواست</button>
+        </form>
+        <div class="account-history">
+          <h3>درخواست‌های من</h3>
+          <div id="enrollmentHistory" aria-live="polite">در حال دریافت درخواست‌ها…</div>
+        </div>
+        <button class="btn btn-secondary account-logout" type="button" id="logoutButton">خروج از حساب</button>
+      </section>
+      <p class="account-message" id="accountMessage" role="status" aria-live="polite"></p>
+    </section>
+    <p class="account-notice">اطلاعات حساب و درخواست‌ها در سامانه آکادمی نگهداری می‌شود و فقط برای مدیریت ثبت‌نام و پیگیری آموزشی استفاده می‌شود. از واردکردن اطلاعات غیرضروری خودداری کنید.</p>
+  </div>
+</main>
+<footer class="site-footer"><div class="container footer-bottom"><span>© آکادمی نوین</span><a href="privacy.html">سیاست حریم خصوصی</a><a href="index.html">صفحه اصلی</a></div></footer>
+<script src="config.js"></script>
+<script src="account.js"></script>
+</body>
+</html>
