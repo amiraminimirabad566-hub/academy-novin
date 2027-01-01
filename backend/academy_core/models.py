@@ -80,3 +80,20 @@ class Announcement(models.Model):
 
     def __str__(self):
         return self.title
+
+
+class GalleryImage(models.Model):
+    title = models.CharField("عنوان تصویر", max_length=120)
+    caption = models.CharField("توضیح کوتاه", max_length=240, blank=True)
+    image = models.ImageField("فایل تصویر", upload_to="gallery-images/")
+    is_published = models.BooleanField("نمایش در سایت", default=True)
+    sort_order = models.PositiveSmallIntegerField("ترتیب نمایش", default=0)
+    created_at = models.DateTimeField("تاریخ بارگذاری", auto_now_add=True)
+
+    class Meta:
+        ordering = ["sort_order", "id"]
+        verbose_name = "تصویر گالری"
+        verbose_name_plural = "تصاویر گالری"
+
+    def __str__(self):
+        return self.title
