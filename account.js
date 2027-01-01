@@ -7,33 +7,41 @@
   const loginForm = document.getElementById("loginForm");
   const historyBox = document.getElementById("enrollmentHistory");
   const submitButton = document.querySelector("#accountEnrollmentForm button[type=submit]");
+  const TOKEN_KEY = "novin_academy_session";
 
   function showMessage(text, isError = false) {
     message.textContent = text;
     message.classList.toggle("error", isError);
   }
-  function readCookie(name) {
-    const row = document.cookie.split("; ").find(item => item.startsWith(name + "="));
-    return row ? decodeURIComponent(row.split("=").slice(1).join("=")) : "";
+  function getToken() {
+    try { return sessionStorage.getItem(TOKEN_KEY) || ""; } catch (_) { return ""; }
   }
-  async function refreshCsrf() {
-    if (!apiBase) throw new Error("سامانه حساب کاربری هنوز به سرور متصل نشده است.");
-    const response = await fetch(apiBase + "/api/account/csrf/", { credentials: "include" });
-    if (!response.ok) throw new Error("ارتباط امن با سرور برقرار نشد.");
+  function saveToken(token) {
+    try {
+      if (token) sessionStorage.setItem(TOKEN_KEY, token);
+      else sessionStorage.removeItem(TOKEN_KEY);
+    } catch (_) {
+      throw new Error("ذخیره نشست در این مرورگر ممکن نیست؛ تنظیمات حریم خصوصی مرورگر را بررسی کنید.");
+    }
   }
   async function api(path, options = {}) {
+    if (!apiBase) throw new Error("سامانه حساب کاربری هنوز به سرور متصل نشده است.");
     const method = (options.method || "GET").toUpperCase();
     const headers = Object.assign({ "Accept": "application/json" }, options.headers || {});
     if (options.body) headers["Content-Type"] = "application/json";
-    if (["POST", "PUT", "PATCH", "DELETE"].includes(method)) {
-      if (!readCookie("csrftoken")) await refreshCsrf();
-      const token = readCookie("csrftoken");
-      if (!token) throw new Error("مرورگر کوکی امنیتی را نپذیرفت؛ تنظیم دامنه سایت و سرور لازم است.");
-      headers["X-CSRFToken"] = token;
-    }
-    const response = await fetch(apiBase + path, Object.assign({}, options, { method, headers, credentials: "include" }));
+    const token = getToken();
+    if (token) headers.Authorization = "Bearer " + token;
+    const response = await fetch(apiBase + path, Object.assign({}, options, {
+      method,
+      headers,
+      credentials: "omit",
+      cache: "no-store"
+    }));
     const data = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(data.error || "درخواست انجام نشد. دوباره تلاش کنید.");
+    if (!response.ok) {
+      if (response.status === 401 && !/\/login\/?$/.test(path) && !/\/register\/?$/.test(path)) saveToken("");
+      throw new Error(data.error || "درخواست انجام نشد. دوباره تلاش کنید.");
+    }
     return data;
   }
   function switchTab(tab) {
@@ -124,11 +132,11 @@
     const button = registerForm.querySelector("button[type=submit]");
     button.disabled = true;
     try {
-      await refreshCsrf();
       const payload = Object.fromEntries(new FormData(registerForm).entries());
       delete payload.password_confirm;
       payload.guardian_consent = registerForm.elements.guardian_consent.checked;
       const result = await api("/api/account/register/", { method: "POST", body: JSON.stringify(payload) });
+      saveToken(result.token);
       showMessage(result.message || "حساب ساخته شد.");
       await loadAccount();
     } catch (error) { showMessage(error.message, true); }
@@ -141,9 +149,9 @@
     const button = loginForm.querySelector("button[type=submit]");
     button.disabled = true;
     try {
-      await refreshCsrf();
       const payload = Object.fromEntries(new FormData(loginForm).entries());
-      await api("/api/account/login/", { method: "POST", body: JSON.stringify(payload) });
+      const result = await api("/api/account/login/", { method: "POST", body: JSON.stringify(payload) });
+      saveToken(result.token);
       loginForm.reset();
       showMessage("با موفقیت وارد شدید.");
       await loadAccount();
@@ -177,6 +185,7 @@
   document.getElementById("logoutButton").addEventListener("click", async () => {
     try {
       await api("/api/account/logout/", { method: "POST", body: "{}" });
+      saveToken("");
       accountView.hidden = true;
       authView.hidden = false;
       switchTab("login");
@@ -185,8 +194,8 @@
   });
 
   if (!apiBase) {
-    showMessage("برای فعال‌شدن ثبت‌نام و ورود، نشانی API در فایل config.js و سرور امن آکادمی باید تنظیم شود.", true);
+    showMessage("برای فعال‌شدن ثبت‌نام و ورود، نشانی API باید تنظیم شود.", true);
   } else {
-    refreshCsrf().then(loadAccount).catch(error => showMessage(error.message, true));
+    loadAccount();
   }
 })();
